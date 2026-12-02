@@ -13,6 +13,7 @@ import { retry, createConcurrencyLimit, createRateLimiter, createCircuitBreaker 
 import { createLogger, createMetrics, attachEventHub, publishToDiagnosticsChannel } from '@foulfoxhacks/ametherian-observability';
 import { createHttpClient, createFetch, createFetchTransport, HttpStatusError, type HttpResponse } from '@foulfoxhacks/ametherian-http';
 import { createMockTransport, createFakeClock, fuzzStrings } from '@foulfoxhacks/ametherian-testing';
+import { summarizeNvd, findKevEntries, mergeIntelligence, summarizeFindings, createNvdClient, type NvdRecord } from '@foulfoxhacks/ametherian-security';
 import { normalizeOsv, auditLockfile, compareSemver, createOsvClient, createNodeReleaseClient, compareNodeMinimums } from '@foulfoxhacks/ametherian-security';
 import matterParse, { parseYaml } from '@foulfoxhacks/ametherian-frontmatter';
 import { createReporter, parseDsn, type Reporter } from '@foulfoxhacks/ametherian-report';
@@ -166,4 +167,10 @@ void edgeClient;
   const opened = await sealer.unseal<{ a: number }>(sealed);
   if (opened) opened.a satisfies number;
   new SealError().code satisfies string;
+  const nvdRecord: NvdRecord | null = summarizeNvd({});
+  const kevHits = findKevEntries('{}', ['CVE-2099-0001']);
+  const ranked = mergeIntelligence([{ severity: 'HIGH', aliases: ['CVE-2099-0001'], dev: false }], { nvd: new Map<string, NvdRecord>(), kev: kevHits });
+  summarizeFindings(ranked).bySeverity.critical satisfies number;
+  await createNvdClient().getCve('CVE-2099-0001');
+  void nvdRecord;
 }

@@ -24,7 +24,7 @@ test('fetchCatalog validates the feed and indexes it by CVE with provenance', as
   assert.equal(c.has('CVE-2099-0001'), true);
   assert.deepEqual({ ...c.get('CVE-2099-0001'), cwes: [...c.get('CVE-2099-0001').cwes] }, {
     cve: 'CVE-2099-0001', vendor: 'Example', product: 'example-lib', name: 'Example RCE',
-    dateAdded: '2099-01-01', dueDate: '2099-01-22', ransomware: true, cwes: ['CWE-94'],
+    dateAdded: '2099-01-01', dueDate: '2099-01-22', requiredAction: null, ransomware: true, cwes: ['CWE-94'],
   });
   assert.equal(c.get('CVE-2099-0002').ransomware, false);
   assert.equal(c.get('CVE-2000-0000'), null);

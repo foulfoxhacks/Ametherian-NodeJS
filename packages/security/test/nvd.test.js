@@ -35,7 +35,7 @@ test('getCve returns CVSS, CWE and provenance; API key only in header', async ()
   const nvd = createNvdClient({ transport, apiKey: 'k-123', now: () => Date.parse('2026-11-24T00:00:00Z'), minIntervalMs: 0 });
   const cve = await nvd.getCve('CVE-2099-0001');
   assert.equal(cve.id, 'CVE-2099-0001');
-  assert.deepEqual({ ...cve.cvss }, { version: '3.1', score: 7.5, severity: 'HIGH', vector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H' });
+  assert.deepEqual({ ...cve.cvss }, { version: '3.1', score: 7.5, severity: 'HIGH', vector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H', source: 'nvd', type: null });
   assert.deepEqual([...cve.cwes], ['CWE-770']);
   assert.equal(cve.description, 'Synthetic description');
   assert.equal(cve.provenance.source, 'nvd.nist.gov');

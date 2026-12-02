@@ -11,13 +11,17 @@ import { createHttpClient } from '@foulfoxhacks/ametherian-http';
 import { createDestinationPolicy } from '@foulfoxhacks/ametherian-guard';
 import { validateOptions, redactUrl } from '@foulfoxhacks/ametherian-core';
 import { sleep } from '@foulfoxhacks/ametherian-resilience';
-import { object, string, number, array, unknown } from '@foulfoxhacks/ametherian-schema';
+import { object, string, number, array } from '@foulfoxhacks/ametherian-schema';
 
 export const NVD_API = 'https://services.nvd.nist.gov';
 const CVE_ID = /^CVE-\d{4}-\d{4,}$/;
 
 const Cvss = object(
-  { cvssData: object({ baseScore: number({ min: 0, max: 10 }), baseSeverity: string({ max: 16 }).optional(), vectorString: string({ max: 200 }), version: string({ max: 8 }) }, { unknownKeys: 'strip' }) },
+  {
+    source: string({ max: 200 }).optional(),
+    type: string({ max: 32 }).optional(),
+    cvssData: object({ baseScore: number({ min: 0, max: 10 }), baseSeverity: string({ max: 16 }).optional(), vectorString: string({ max: 400 }), version: string({ max: 8 }) }, { unknownKeys: 'strip' }),
+  },
   { unknownKeys: 'strip' },
 );
 const NvdResponse = object(
@@ -35,12 +39,16 @@ const NvdResponse = object(
               descriptions: array(object({ lang: string({ max: 8 }), value: string({ max: 20_000 }) }, { unknownKeys: 'strip' }), { max: 20 }).optional(),
               metrics: object(
                 {
-                  cvssMetricV40: array(unknown(), { max: 10 }).optional(),
+                  cvssMetricV40: array(Cvss, { max: 10 }).optional(),
                   cvssMetricV31: array(Cvss, { max: 10 }).optional(),
                   cvssMetricV30: array(Cvss, { max: 10 }).optional(),
                 },
                 { unknownKeys: 'strip' },
               ).optional(),
+              cisaExploitAdd: string({ max: 32 }).optional(),
+              cisaActionDue: string({ max: 32 }).optional(),
+              cisaRequiredAction: string({ max: 2000 }).optional(),
+              cisaVulnerabilityName: string({ max: 1000 }).optional(),
               weaknesses: array(object({ description: array(object({ value: string({ max: 64 }) }, { unknownKeys: 'strip' }), { max: 20 }) }, { unknownKeys: 'strip' }), { max: 20 }).optional(),
             },
             { unknownKeys: 'strip' },
@@ -98,24 +106,75 @@ export function createNvdClient(options) {
     // 403/429/503 from NVD are retryable (rate limiting); the client honours Retry-After.
     const res = await http.get(path, { retry: { retries: 3, minDelayMs: 6000, maxDelayMs: 30_000 } });
     const data = res.json({ schema: NvdResponse, maxDepth: 32 });
-    const v = data.vulnerabilities[0]?.cve;
-    if (!v) return null;
-    const metric = v.metrics?.cvssMetricV31?.[0] ?? v.metrics?.cvssMetricV30?.[0];
-    return Object.freeze({
-      id: v.id,
-      published: v.published,
-      lastModified: v.lastModified,
-      status: v.vulnStatus ?? null,
-      description: v.descriptions?.find((d) => d.lang === 'en')?.value ?? '',
-      cvss: metric
-        ? Object.freeze({ version: metric.cvssData.version, score: metric.cvssData.baseScore, severity: metric.cvssData.baseSeverity ?? null, vector: metric.cvssData.vectorString })
-        : null,
-      cwes: Object.freeze([...new Set((v.weaknesses ?? []).flatMap((w) => w.description.map((d) => d.value)))]),
-      provenance: Object.freeze({ source: 'nvd.nist.gov', retrievedAt: new Date(o.now()).toISOString(), url: redactUrl(`${NVD_API}${path}`), confidence: 'high' }),
-    });
+    return summarizeNvd(data, { retrievedAt: new Date(o.now()).toISOString(), url: redactUrl(`${NVD_API}${path}`) });
   }
 
   return Object.freeze({ getCve, close: () => http.close?.() });
+}
+
+const SEVERITY_FROM_NVD = { CRITICAL: 'CRITICAL', HIGH: 'HIGH', MEDIUM: 'MODERATE', MODERATE: 'MODERATE', LOW: 'LOW', NONE: 'NONE' };
+
+/**
+ * Severity for a CVSS base score (CVSS v3/v4 qualitative rating scale),
+ * in this package's vocabulary: CRITICAL, HIGH, MODERATE, LOW or NONE.
+ * @param {number} score
+ */
+export function severityFromScore(score) {
+  if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 10) return 'UNKNOWN';
+  if (score >= 9) return 'CRITICAL';
+  if (score >= 7) return 'HIGH';
+  if (score >= 4) return 'MODERATE';
+  if (score > 0) return 'LOW';
+  return 'NONE';
+}
+
+function pickMetric(list) {
+  if (!list?.length) return null;
+  return list.find((m) => m.type === 'Primary') ?? list[0];
+}
+
+function metricRecord(metric) {
+  if (!metric) return null;
+  const d = metric.cvssData;
+  const severity = SEVERITY_FROM_NVD[String(d.baseSeverity ?? '').toUpperCase()] ?? severityFromScore(d.baseScore);
+  return Object.freeze({ version: d.version, score: d.baseScore, severity, vector: d.vectorString, source: metric.source ?? null, type: metric.type ?? null });
+}
+
+/**
+ * Summarize an NVD CVE API 2.0 response (the JSON for one `cveId` query)
+ * without any I/O, for callers that fetch NVD themselves (for example a
+ * Worker with its own cache). Validates the response; returns null when NVD
+ * does not know the CVE.
+ *
+ * `cvss` is the preferred metric: CVSS 4.0, then 3.1, then 3.0, taking NVD's
+ * Primary entry where there is one. `knownExploited` is NVD's copy of the
+ * CISA KEV fields.
+ *
+ * @param {unknown} json parsed response body
+ * @param {{ retrievedAt?: string, url?: string }} [provenance]
+ */
+export function summarizeNvd(json, provenance = {}) {
+  const data = NvdResponse.parse(json);
+  const v = data.vulnerabilities[0]?.cve;
+  if (!v) return null;
+  const v40 = metricRecord(pickMetric(v.metrics?.cvssMetricV40));
+  const v31 = metricRecord(pickMetric(v.metrics?.cvssMetricV31));
+  const v30 = metricRecord(pickMetric(v.metrics?.cvssMetricV30));
+  return Object.freeze({
+    id: v.id,
+    published: v.published,
+    lastModified: v.lastModified,
+    status: v.vulnStatus ?? null,
+    description: v.descriptions?.find((d) => d.lang === 'en')?.value ?? '',
+    cvss: v40 ?? v31 ?? v30,
+    cvss3: v31 ?? v30,
+    cvss4: v40,
+    knownExploited: v.cisaExploitAdd
+      ? Object.freeze({ dateAdded: v.cisaExploitAdd, dueDate: v.cisaActionDue ?? null, requiredAction: v.cisaRequiredAction ?? null, name: v.cisaVulnerabilityName ?? null, source: 'nvd.nist.gov' })
+      : null,
+    cwes: Object.freeze([...new Set((v.weaknesses ?? []).flatMap((w) => w.description.map((d) => d.value)))]),
+    provenance: Object.freeze({ source: 'nvd.nist.gov', retrievedAt: provenance.retrievedAt ?? null, url: provenance.url ?? null, confidence: 'high' }),
+  });
 }
 
 /**
