@@ -94,9 +94,9 @@ The earlier sections above are historical audit notes and must not be read as a 
 
 - Root `package.json` declares an npm workspace over `packages/*`, private workspace status, and `engines.node >=22`.
 - `.github/workflows/node-ci.yml` defines test jobs for Node.js 22, 24, and 26 and a TypeScript check on Node.js 22.
-- The CI matrix is configured; this review did **not** execute the workflow and does not assert that the latest commit has green checks.
+- The CI matrix is configured. On 2026-12-02, GitHub Actions verified that the TypeScript check passed and the dependency audit passed after the workspace lockfile was synchronized. The Node test matrix then exposed a regression-test assertion in the build module; that assertion has been corrected in the current draft PR, but a fresh green matrix is still required.
 - The ten additive package manifests currently set `private: true`, use version `0.1.0`, declare `engines.node >=22`, and export JavaScript plus declarations from `src/`. This is consistent with unpublished preview status, not npm release readiness.
-- The root README and this audit contained stale statements that no package code existed or that only 18 packages existed. The current README and status page are being reconciled on this branch.
+- The root README and project status were reconciled in merged PR #43. The older baseline above remains historical context; it is superseded by the 28-package inventory and current release gates in this section.
 - `scripts/build_site.py` builds `llms.txt` from `scripts/sitegen/release_pages.py` and renders `llms.html` through `scripts/sitegen/companions.py`. Update the generator source and regenerate outputs; do not hand-edit generated HTML.
 
 ### Initial source-level findings requiring fixes or deeper validation
@@ -105,17 +105,30 @@ These are code-review findings from source inspection, not confirmed CVEs. They 
 
 | Package | Observation | Required follow-up |
 |---|---|---|
-| analytics | The initial review found unbounded distinct event-name cardinality. | Addressed in PR #43 with a default 10,000-name cap, configurable limit, validation, and regression tests; CI verification remains pending. |
-| search | The initial review found that document count was bounded but document text and query length were not. | Addressed in PR #43 with per-document combined-character, aggregate indexed-character, and query-length limits plus regression tests; token-count-specific limits remain a possible further hardening step. |
-| media | `inspectMedia` validates the declared MIME string and byte count but does not inspect file signatures or prove that bytes match the claimed media type. | Clarify the API as metadata validation or add opt-in signature sniffing with mismatch tests. Never describe it as content verification until implemented. |
-| feeds | Invalid dates currently throw from `toISOString()`; the existing test explicitly expects rejection. This is consistent with current tests but needs a documented policy and malformed-date handling contract. | Decide whether invalid entries are rejected, skipped, or reported as per-item errors; test each supported behavior. |
-| database | The runner sorts migration IDs and delegates execution to `adapter.applyMigration(migration)`; the package contract must make transactionality, durable recording, rollback, and concurrent-process locking explicit. | Add adapter contract tests and document that in-process promise coalescing is not a cross-process migration lock. |
-| integrations | Initialization rollback closes adapters already initialized, but lifecycle state and close failures need clearer guarantees; repeated initialization/close behavior is not fully specified. | Define lifecycle states, idempotency, and aggregate cleanup-error behavior with tests. |
-| jobs | Pending work is rejected on close, while already-running jobs continue; active jobs are not aborted by close. | Document this behavior or add explicit shutdown/abort semantics and tests. |
+| analytics | The initial review found unbounded distinct event-name cardinality. | Addressed in PR #43 with a default 10,000-name cap, configurable limit, validation, and regression tests. CI verification of the full matrix remains pending. |
+| search | The initial review found that document count was bounded but document text and query length were not. | Addressed in PR #43 with per-document combined-character, aggregate indexed-character, and query-length limits. PR #44 adds per-document and aggregate token budgets, frequency-map scoring, and deterministic tie ordering; the refreshed Node matrix must pass before these changes are marked verified. |
+| media | `inspectMedia` validates the declared MIME string and byte count but does not inspect file signatures or prove that bytes match the claimed media type. PR #44 validates the byte limit input and keeps this distinction explicit. | Clarify the API as metadata validation or add opt-in signature sniffing with mismatch tests. Never describe it as content verification until implemented. |
+| feeds | Invalid dates currently throw from `toISOString()`; the test explicitly expects rejection. PR #44 makes feed merging lazy and adds scanned-record, URL-length, and URL-scheme bounds. The strict invalid-date rejection policy should remain documented. | Decide whether invalid entries are rejected, skipped, or reported as per-item errors; test each supported behavior. |
+| database | PR #44 snapshots and validates migration input before asynchronous adapter work, validates applied IDs, and sorts IDs deterministically. Transactional atomicity, durable migration recording, rollback, and cross-process locking remain adapter responsibilities; in-process promise coalescing is not a distributed lock. | Add adapter contract tests and document that in-process promise coalescing is not a cross-process migration lock. |
+| integrations | PR #44 defines explicit lifecycle states, coalesces repeated initialization/close calls, rolls back every started adapter, and attempts all cleanup hooks while reporting aggregate failures. Await the refreshed CI run. | Define lifecycle states, idempotency, and aggregate cleanup-error behavior with tests. |
+| jobs | Pending work is rejected on close, while already-running jobs continue and are not forcibly aborted. PR #44 fixes completion accounting so running/active state is cleared before the returned job promise settles. | Document this behavior or add explicit shutdown/abort semantics and tests. |
 | i18n | The initial review found that nested locale dictionaries remained externally mutable after translator creation. | Addressed in PR #43 by copying/freezing locale dictionaries and using own-property lookups, with mutation and prototype-inheritance tests; CI verification remains pending. |
-| discovery | JSON-LD serialization is a direct `JSON.stringify`; circular values throw and unsupported values may be omitted. Metadata validation currently focuses on title, description, and canonical URL. | Document accepted JSON-LD inputs, bound serialized size/depth, and test hostile/oversized structures. |
-| build | The dependency graph executes sequentially and exposes previous results; result object semantics and task ID/dependency limits need review for untrusted or generated graphs. | Add graph-size/depth limits and test large/cyclic inputs. |
+| discovery | PR #44 escapes HTML-significant characters in JSON-LD output and rejects unserializable root values. Metadata validation still focuses on title, description, and canonical URL; a serialized-size/depth limit remains a further hardening opportunity. | Document accepted JSON-LD inputs, bound serialized size/depth, and test hostile/oversized structures. |
+| build | PR #44 uses deterministic topological planning, bounds task and dependency counts, snapshots dependency arrays, and returns a frozen ordinary result object that safely handles special property names. Execution remains sequential. | Add graph-size/depth limits and test large/cyclic inputs. |
 
 ### Release gate
 
 No package should be made public merely because it has a manifest and tests. Before publishing, verify package metadata and tarball contents, public scope ownership, clean install from packed artifacts, Node 22/24/26 CI, declaration checks, license/NOTICE inclusion, provenance, and a release workflow with least-privilege permissions. Keep all packages unpublished until the maintainer-approved gate is satisfied.
+
+
+### 2026-12-02 CI triage and follow-up
+
+The first post-merge run for PR #43 failed before meaningful package validation because the npm lockfile omitted the ten new workspaces. PR #44 adds the missing workspace links and package metadata to `package-lock.json`. The dependency security-audit workflow then passed against a commit containing that lockfile correction, and the Node workflow progressed through `npm ci`; it also reported a passing TypeScript check.
+
+The first post-lockfile Node test run exposed two behaviors that were corrected in PR #44:
+- `build`: result objects now have ordinary object semantics without sacrificing safe handling of special task IDs; graph planning and dependency counts are bounded.
+- `jobs`: active/running bookkeeping is updated before the job promise settles, making immediately-read lifecycle statistics consistent.
+
+A fresh Node 22/24/26 matrix is still required after the latest test correction. The site workflow now passes translation coverage for the ten new module descriptions across all seven non-English catalogs, but the generated site outputs are stale and must be regenerated and committed before the site check can pass. The package release and consumer integration gates remain closed until those checks pass.
+
+These workflow results are CI evidence for specific commits only. They do not constitute an independent security audit or a production-readiness certification.
