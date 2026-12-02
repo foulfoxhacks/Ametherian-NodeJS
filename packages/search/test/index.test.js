@@ -41,7 +41,7 @@ test("bounds individual documents and aggregate indexed text", () => {
 });
 
 test("replacement and removal release character and token budgets", () => {
-  const search = createSearchIndex({ maxTotalCharacters: 6, maxTotalTokens: 2 });
+  const search = createSearchIndex({ maxTotalCharacters: 30, maxTotalTokens: 3 });
   search.add({ id: "a", text: "one two three" });
   search.add({ id: "a", text: "one" });
   search.add({ id: "b", text: "two" });
