@@ -420,6 +420,7 @@
  "preview packages": "paquetes en vista previa",
  "previews": "versiones preliminares",
  "robots.txt (readable)": "robots.txt (legible)",
+ "robots.txt parsing and matching per RFC 9309, with Sitemap, Crawl-delay and Content-Signal, bounded against hostile files.": "Análisis y coincidencia de robots.txt según el RFC 9309, con Sitemap, Crawl-delay y Content-Signal, con límites frente a archivos hostiles.",
  "security approach": "enfoque de seguridad",
  "security policy": "política de seguridad",
  "test definitions": "definiciones de prueba",

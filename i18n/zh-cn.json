@@ -420,6 +420,7 @@
  "preview packages": "十个预览包",
  "previews": "预览版",
  "robots.txt (readable)": "robots.txt（易读版）",
+ "robots.txt parsing and matching per RFC 9309, with Sitemap, Crawl-delay and Content-Signal, bounded against hostile files.": "按 RFC 9309 解析和匹配 robots.txt，支持 Sitemap、Crawl-delay 和 Content-Signal，并对恶意文件设有上限。",
  "security approach": "安全方法",
  "security policy": "安全策略",
  "test definitions": "个测试定义",

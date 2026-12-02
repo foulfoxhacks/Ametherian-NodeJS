@@ -1,0 +1,31 @@
+{
+  "name": "@foulfoxhacks/ametherian-robots",
+  "version": "0.1.0",
+  "private": true,
+  "description": "robots.txt parsing and matching per RFC 9309 (longest match, wildcards, product tokens, status handling) with Sitemap, Crawl-delay and Content-Signal, bounded against hostile files. Unpublished preview.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@foulfoxhacks/ametherian-core": "0.1.0"
+  },
+  "devDependencies": {
+    "@foulfoxhacks/ametherian-testing": "0.1.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

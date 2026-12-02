@@ -46,6 +46,7 @@ Use this to pick work back up if a session is cut off. Check items off as they l
 - [x] seal: AES-GCM sealing with key rotation; reads akasammythepuppy.me's sealed.js values.
 - [x] webhook: HMAC webhook verification (Twitch, GitHub, Stripe, Standard Webhooks) with replay windows.
 - [x] github-app: GitHub App JWTs and cached, scoped installation tokens (replaces the site's github-app.js).
+- [x] robots: RFC 9309 robots.txt parser and matcher with Content-Signal.
 
 ## Next steps
 

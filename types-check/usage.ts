@@ -24,6 +24,7 @@ import { findLiveChat, fetchChat, liveChat, parseTarget, type ChatMessage } from
 import * as ametherian from '@foulfoxhacks/ametherian';
 import { createWebhookVerifier, createMemoryReplayStore, signWebhook, WebhookError } from '@foulfoxhacks/ametherian-webhook';
 import { createAppJwt, createGitHubApp, privateKeyToPkcs8, GitHubAppError } from '@foulfoxhacks/ametherian-github-app';
+import { parseRobots, isAllowed, policyFor, robotsFromResponse, robotsUrl, type Robots } from '@foulfoxhacks/ametherian-robots';
 
 export async function usage(): Promise<void> {
   const code: ErrorCode = ErrorCodes.TIMEOUT;
@@ -185,4 +186,9 @@ void edgeClient;
   const tok = await app.installationToken({ owner: 'o', repo: 'r', permissions: { contents: 'read' } });
   tok.token satisfies string;
   void createAppJwt; void privateKeyToPkcs8; void GitHubAppError;
+  const robotsFile: Robots = parseRobots('User-agent: *\nDisallow: /admin/\n');
+  isAllowed(robotsFile, 'Googlebot', '/admin/x') satisfies boolean;
+  policyFor(robotsFile, 'GPTBot').contentSignal satisfies Readonly<Record<string, string>> | null;
+  robotsFromResponse({ status: 503 }).groups.length satisfies number;
+  robotsUrl('https://example.com/a') satisfies string;
 }
