@@ -1,1 +1,5 @@
-import test from "node:test";import assert from "node:assert/strict";import * as api from "../src/index.js";test("module exports",()=>assert.ok(Object.keys(api).length));
+import test from "node:test"; import assert from "node:assert/strict"; import {createSearchIndex} from "../src/index.js";
+test("indexes text and ranks title matches above body matches",()=>{const s=createSearchIndex();s.add({id:"body",text:"fox in the forest"});s.add({id:"title",title:"Fox",text:"animal"});assert.equal(s.search("fox")[0].id,"title");});
+test("normalizes compatibility unicode and sorts ties deterministically",()=>{const s=createSearchIndex();s.add({id:"b",text:"ＦＯＸ"});s.add({id:"a",text:"fox"});assert.deepEqual(s.search("fox").map(x=>x.id),["a","b"]);});
+test("enforces capacity, result limits and removal",()=>{const s=createSearchIndex({maxDocuments:1});s.add({id:"a",text:"one"});assert.throws(()=>s.add({id:"b",text:"two"}),/full/);assert.throws(()=>s.search("one",{limit:0}),/limit/);assert.equal(s.remove("a"),true);assert.equal(s.remove("a"),false);});
+test("clear removes all indexed documents",()=>{const s=createSearchIndex();s.add({id:"a",text:"hello"});s.clear();assert.deepEqual(s.search("hello"),[]);});

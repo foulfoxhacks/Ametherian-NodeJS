@@ -1,1 +1,5 @@
-import test from "node:test";import assert from "node:assert/strict";import * as api from "../src/index.js";test("module exports",()=>assert.ok(Object.keys(api).length));
+import test from "node:test"; import assert from "node:assert/strict"; import {createBuildGraph} from "../src/index.js";
+test("plans tasks in dependency order and executes with prior results",async()=>{const g=createBuildGraph([{id:"b",dependsOn:["a"],run:({results})=>results.a+1},{id:"a",run:()=>2}]);assert.deepEqual(g.plan(),["a","b"]);assert.deepEqual(await g.run(),{a:2,b:3});});
+test("rejects duplicate task ids",()=>{assert.throws(()=>createBuildGraph([{id:"x",run(){}},{id:"x",run(){}}]),/unique/);});
+test("detects missing dependencies and cycles",()=>{assert.throws(()=>createBuildGraph([{id:"a",dependsOn:["missing"],run(){}}]).plan(),/unknown/);assert.throws(()=>createBuildGraph([{id:"a",dependsOn:["b"],run(){}},{id:"b",dependsOn:["a"],run(){}}]).plan(),/cycle/);});
+test("stops execution when a task fails",async()=>{const ran=[];const g=createBuildGraph([{id:"a",run(){ran.push("a");throw Error("fail")}},{id:"b",dependsOn:["a"],run(){ran.push("b")}}]);await assert.rejects(g.run(),/fail/);assert.deepEqual(ran,["a"]);});

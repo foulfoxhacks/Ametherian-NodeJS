@@ -1,1 +1,6 @@
-import test from "node:test";import assert from "node:assert/strict";import * as api from "../src/index.js";test("module exports",()=>assert.ok(Object.keys(api).length));
+import test from "node:test"; import assert from "node:assert/strict"; import {normalizeFeed,mergeFeeds} from "../src/index.js";
+test("normalizes, deduplicates and sorts newest first",()=>{const got=normalizeFeed([{id:"old",title:"Old",date:"2024-01-01"},{id:"new",title:"New",date:"2025-01-01"},{id:"new",title:"duplicate"}]);assert.deepEqual(got.map(x=>x.id),["new","old"]);assert.equal(got[0].date,"2025-01-01T00:00:00.000Z");assert.ok(Object.isFrozen(got));});
+test("supports RSS link/guid fields and safe URL schemes",()=>{const got=normalizeFeed([{guid:"a",link:"https://example.com/a"},{guid:"b",link:"javascript:alert(1)"},{guid:"c",link:"file:///tmp/a"}]);assert.equal(got.length,1);assert.equal(got[0].id,"a");});
+test("bounds result count and field lengths",()=>{const got=normalizeFeed([{id:"1",title:"x".repeat(600),summary:"y".repeat(6000)},{id:"2"}],{maxItems:1});assert.equal(got.length,1);assert.equal(got[0].title.length,500);assert.equal(got[0].summary.length,5000);});
+test("rejects invalid bounds and malformed dates",()=>{assert.throws(()=>normalizeFeed([],{maxItems:0}),RangeError);assert.throws(()=>normalizeFeed([{id:"x",date:"not-a-date"}]),RangeError);});
+test("mergeFeeds deduplicates across feeds",()=>{assert.deepEqual(mergeFeeds([[{id:"a"}],[{id:"a"},{id:"b"}]]).map(x=>x.id),["a","b"]);});

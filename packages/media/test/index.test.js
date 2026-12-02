@@ -1,1 +1,6 @@
-import test from "node:test";import assert from "node:assert/strict";import * as api from "../src/index.js";test("module exports",()=>assert.ok(Object.keys(api).length));
+import test from "node:test"; import assert from "node:assert/strict"; import {inspectMedia,createMediaPipeline} from "../src/index.js";
+test("inspectMedia accepts valid bounded bytes and normalizes MIME",()=>{assert.deepEqual(inspectMedia({bytes:new Uint8Array(4),mimeType:"Image/PNG"}),{size:4,mimeType:"image/png"});});
+test("inspectMedia rejects invalid input and over-limit payloads",()=>{assert.throws(()=>inspectMedia({bytes:[1],mimeType:"image/png"}),TypeError);assert.throws(()=>inspectMedia({bytes:new Uint8Array(5),mimeType:"image/png",maxBytes:4}),/oversized/);assert.throws(()=>inspectMedia({bytes:new Uint8Array(),mimeType:"javascript:alert(1)"}),TypeError);});
+test("pipeline runs steps in order and passes context",async()=>{const p=createMediaPipeline();p.add("a",x=>x+1).add("b",(x,{signal})=>{assert.equal(signal,undefined);return x*2});assert.equal(await p.run(2),6);});
+test("pipeline stops when aborted",async()=>{const p=createMediaPipeline();p.add("never",()=>assert.fail("must not run"));const c=new AbortController();c.abort(new Error("stop"));await assert.rejects(p.run(1,{signal:c.signal}),/stop/);});
+test("pipeline rejects duplicate names",()=>{const p=createMediaPipeline();p.add("x",x=>x);assert.throws(()=>p.add("x",x=>x),/duplicate/);});

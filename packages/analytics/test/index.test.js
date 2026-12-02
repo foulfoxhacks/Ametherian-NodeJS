@@ -1,1 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import * as api from "../src/index.js";test("module exports",()=>assert.ok(Object.keys(api).length));
+import test from "node:test"; import assert from "node:assert/strict"; import {createAnalytics} from "../src/index.js";
+test("counts events and snapshots immutably",()=>{const a=createAnalytics();a.track("page_view",{section:"home"});a.track("page_view");assert.equal(a.count("page_view"),2);assert.deepEqual(a.snapshot(),{page_view:2});assert.ok(Object.isFrozen(a.snapshot()));});
+test("validates event names and dimensions",()=>{const a=createAnalytics({maxEventNameLength:4});assert.throws(()=>a.track(""),TypeError);assert.throws(()=>a.track("longer"),TypeError);assert.throws(()=>a.track("ok",{bad:{x:1}}),TypeError);assert.throws(()=>a.track("ok",Object.fromEntries(Array.from({length:9},(_,i)=>["k"+i,"v"]))),/dimensions/);});
+test("reset clears counters",()=>{const a=createAnalytics();a.track("x");a.reset();assert.equal(a.count("x"),0);});
