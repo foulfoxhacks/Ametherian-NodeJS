@@ -25,6 +25,7 @@ PURPOSE = {
     "ametherian-frontmatter": "Strict, bounded YAML frontmatter parser: a gray-matter replacement that refuses anchors, tags and code evaluation.",
     "ametherian-youtube-chat": "YouTube live chat reader for Node.js and Cloudflare Workers: finds a stream's chat, polls it and returns normalized messages, with bounded bodies and a fixed origin.",
     "ametherian-report": "Error reporter that sends Sentry envelopes from Node.js, Cloudflare Workers and browsers, with redaction, sampling and rate and size caps.",
+    "ametherian-seal": "AES-256-GCM sealing of small JSON values with versioned envelopes, key rotation and uniform failure, on Web Crypto.",
     "ametherian-testing": "Mock transport, test server, fake clock and an adversarial fuzz corpus.",
     "ametherian-security": "Vulnerability intelligence: OSV, NIST NVD and CISA KEV clients with provenance, lockfile audit that flags actively exploited CVEs, the ametherian-audit command, Node.js release checks.",
     "ametherian": "Umbrella package re-exporting the others as namespaces.",

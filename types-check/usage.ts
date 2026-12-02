@@ -18,6 +18,7 @@ import matterParse, { parseYaml } from '@foulfoxhacks/ametherian-frontmatter';
 import { createReporter, parseDsn, type Reporter } from '@foulfoxhacks/ametherian-report';
 import { withReporter, captureException as reportException } from '@foulfoxhacks/ametherian-report/worker';
 import { init as initBrowserReporter } from '@foulfoxhacks/ametherian-report/browser';
+import { createSealer, SealError, type Sealer } from '@foulfoxhacks/ametherian-seal';
 import { findLiveChat, fetchChat, liveChat, parseTarget, type ChatMessage } from '@foulfoxhacks/ametherian-youtube-chat';
 import * as ametherian from '@foulfoxhacks/ametherian';
 
@@ -159,4 +160,10 @@ void edgeClient;
   await reportException(new Error('y'));
   initBrowserReporter({ dsn: undefined, globalHandlers: true, pageload: true }).dispose();
   void eventId;
+
+  const sealer: Sealer = createSealer({ keys: { k1: 'aa'.repeat(32) }, current: 'k1', context: 'grant' });
+  const sealed: string = await sealer.seal({ a: 1 });
+  const opened = await sealer.unseal<{ a: number }>(sealed);
+  if (opened) opened.a satisfies number;
+  new SealError().code satisfies string;
 }

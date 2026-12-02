@@ -20,6 +20,7 @@ const ENTRIES = [
   'observability/src/index.js',
   'frontmatter/src/index.js',
   'youtube-chat/src/index.js',
+  'seal/src/index.js',
   'report/src/index.js',
   'report/src/worker.js',
   'report/src/browser.js',

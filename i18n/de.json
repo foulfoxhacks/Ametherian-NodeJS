@@ -12,6 +12,7 @@
  "A package is not stable or production-ready until its API, support matrix, documentation, tests, security review, release process, and maintenance ownership are explicit.": "Ein Paket ist erst stabil oder produktionsreif, wenn API, Unterstützungsmatrix, Dokumentation, Tests, Sicherheitsreview, Release-Prozess und Wartungsverantwortung festgelegt sind.",
  "A package should do one understandable thing and remain useful without unrelated modules.": "Ein Paket sollte eine verständliche Sache tun und ohne fremde Module nützlich bleiben.",
  "A package should have one understandable responsibility and remain useful without unrelated modules.": "Ein Paket sollte eine verständliche Aufgabe haben und ohne fremde Module nützlich bleiben.",
+ "AES-256-GCM sealing of small JSON values with versioned envelopes, key rotation and uniform failure, on Web Crypto.": "AES-256-GCM-Versiegelung kleiner JSON-Werte mit versionierten Umschlägen, Schlüsselrotation und einheitlichem Fehlverhalten, auf Basis von Web Crypto.",
  "About the project.": "Über das Projekt.",
  "Acknowledge receipt of the report.": "Den Eingang der Meldung bestätigen.",
  "Added": "Hinzugefügt",

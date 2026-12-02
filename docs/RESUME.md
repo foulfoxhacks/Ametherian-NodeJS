@@ -43,6 +43,7 @@ Use this to pick work back up if a session is cut off. Check items off as they l
 - [x] security: `ametherian-audit` lockfile audit command; the repository release gate runs through it.
 - [x] http: streamed request bodies on every transport, with limits enforced while reading.
 - [x] report: Sentry-envelope error reporter for Workers and browsers (replaces @sentry/cloudflare and @sentry/browser).
+- [x] seal: AES-GCM sealing with key rotation; reads akasammythepuppy.me's sealed.js values.
 
 ## Next steps
 
