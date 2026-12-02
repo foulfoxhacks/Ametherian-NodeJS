@@ -32,6 +32,16 @@ PURPOSE = {
     "ametherian-testing": "Mock transport, test server, fake clock and an adversarial fuzz corpus.",
     "ametherian-security": "Vulnerability intelligence: OSV, NIST NVD and CISA KEV clients with provenance, lockfile audit that flags actively exploited CVEs, the ametherian-audit command, Node.js release checks.",
     "ametherian": "Umbrella package re-exporting the others as namespaces.",
+    "ametherian-media": "Bounded media metadata validation and adapter-driven processing pipeline; MIME declarations are not file-signature verification.",
+    "ametherian-feeds": "Normalize, validate, deduplicate and order feed items from RSS/Atom/JSON Feed adapters.",
+    "ametherian-discovery": "Framework-neutral SEO metadata validation and JSON-LD serialization.",
+    "ametherian-i18n": "Locale catalog fallback, interpolation and translation lookup.",
+    "ametherian-database": "Database adapter contract and ordered migration runner; transaction and cross-process locking guarantees depend on the adapter.",
+    "ametherian-jobs": "Bounded in-process job queue with concurrency, deduplication and cancellation.",
+    "ametherian-integrations": "Capability-aware integration adapter registry with lifecycle hooks.",
+    "ametherian-build": "Deterministic dependency-graph build orchestration.",
+    "ametherian-analytics": "Event validation and bounded in-memory counters with a distinct-event cardinality cap.",
+    "ametherian-search": "Deterministic in-memory text index with Unicode tokenization and bounded document, character, query, and result sizes.",
 }
 ORDER = list(PURPOSE)
 
