@@ -27,6 +27,7 @@ PURPOSE = {
     "ametherian-report": "Error reporter that sends Sentry envelopes from Node.js, Cloudflare Workers and browsers, with redaction, sampling and rate and size caps.",
     "ametherian-seal": "AES-256-GCM sealing of small JSON values with versioned envelopes, key rotation and uniform failure, on Web Crypto.",
     "ametherian-webhook": "Webhook signature verification for Twitch EventSub, GitHub, Stripe and Standard Webhooks, with timestamp windows and replay protection.",
+    "ametherian-github-app": "GitHub App authentication: RS256 app JWTs from PKCS#1 or PKCS#8 keys and cached, scoped installation tokens, on Web Crypto.",
     "ametherian-testing": "Mock transport, test server, fake clock and an adversarial fuzz corpus.",
     "ametherian-security": "Vulnerability intelligence: OSV, NIST NVD and CISA KEV clients with provenance, lockfile audit that flags actively exploited CVEs, the ametherian-audit command, Node.js release checks.",
     "ametherian": "Umbrella package re-exporting the others as namespaces.",

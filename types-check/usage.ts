@@ -23,6 +23,7 @@ import { createSealer, SealError, type Sealer } from '@foulfoxhacks/ametherian-s
 import { findLiveChat, fetchChat, liveChat, parseTarget, type ChatMessage } from '@foulfoxhacks/ametherian-youtube-chat';
 import * as ametherian from '@foulfoxhacks/ametherian';
 import { createWebhookVerifier, createMemoryReplayStore, signWebhook, WebhookError } from '@foulfoxhacks/ametherian-webhook';
+import { createAppJwt, createGitHubApp, privateKeyToPkcs8, GitHubAppError } from '@foulfoxhacks/ametherian-github-app';
 
 export async function usage(): Promise<void> {
   const code: ErrorCode = ErrorCodes.TIMEOUT;
@@ -180,4 +181,8 @@ void edgeClient;
   hook.id satisfies string | null;
   void (await hook.json());
   void WebhookError;
+  const app = createGitHubApp({ appId: 1, privateKey: '-----BEGIN RSA PRIVATE KEY-----' });
+  const tok = await app.installationToken({ owner: 'o', repo: 'r', permissions: { contents: 'read' } });
+  tok.token satisfies string;
+  void createAppJwt; void privateKeyToPkcs8; void GitHubAppError;
 }
