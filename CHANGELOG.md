@@ -2,9 +2,7 @@
 
 All notable changes to Ametherian are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
-[Semantic Versioning](https://semver.org/). Every push to `main` that passes CI
-is published as a numbered preview build (`vX.Y.Z-build.N`) on GitHub Releases
-with these notes. Packages are unpublished previews until a license is chosen.
+[Semantic Versioning](https://semver.org/). Every push to `main` that passes CI is published as a numbered preview build (`vX.Y.Z-build.N`) on GitHub Releases with these notes. Packages remain unpublished previews; the project and packages use the Apache License 2.0.
 
 ## Unreleased
 
@@ -28,6 +26,8 @@ with these notes. Packages are unpublished previews until a license is chosen.
 - `ametherian-robots` (new package): robots.txt parsing and matching per RFC 9309: product-token group selection, longest match with allow winning ties, `*` and `$` patterns, percent-encoding normalization, `/robots.txt` always allowed, and the RFC's status rules (4xx allows all, 5xx disallows all). Reports `Sitemap` (http/https only), `Crawl-delay` and `Content-Signal`. Only the first 500 KiB is parsed, long lines and patterns are skipped, and matching is O(pattern × path) so hostile wildcards cannot backtrack exponentially. Useful for testing akasammythepuppy.me's robots.txt policy.
 
 ### Changed
+- `ametherian-webhook`: replay stores now require an atomic `claim(id, ttlMs)` operation rather than the racy `has/add` pair. The in-memory store fails closed at capacity instead of evicting unexpired claims. GitHub and Stripe replay keys are derived from the signed body fingerprint because GitHub delivery IDs are unsigned and Stripe has no signed delivery ID. Custom replay-store adapters must be updated before this preview API is used; this is a pre-publication contract correction.
+- Site generator: raw `llms.txt`, `llms-full.txt` and `robots.txt` resources are written before their styled companion pages and content hashes, keeping generated AI-discovery outputs reproducible.
 - `ametherian-http` `createFetch()` is now a closer drop-in for Node's `fetch()`. `headers` accepts arrays of `[name, value]` pairs (#25). `cache` modes add the request headers fetch() sends for them, including `pragma`/`cache-control: no-cache` on a default request with a conditional header. A `Request`'s own `redirect`, `cache` and `integrity` are honoured, where `redirect` was previously ignored. Options it cannot honour (non-empty `integrity`, a `referrer` URL, `mode: 'same-origin'`, `cache: 'only-if-cached'`, `dispatcher`, runtime-specific keys such as `cf`, unknown keys) throw `AMETHERIAN_CONFIG` instead of being silently dropped.
 - Edge portability: `core`, `guard`, `schema`, `observability` and the http edge build no longer import Node built-ins statically or use `Buffer`; `guard` validates IP literals itself (cross-checked against `node:net` by a fuzz test), and Node-only features load lazily. A test walks every edge import graph to keep it that way.
 - Site copy no longer states a fixed package count.
