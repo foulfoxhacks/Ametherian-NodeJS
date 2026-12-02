@@ -31,6 +31,6 @@ try {
 
 **Order of checks:** body size (declared, then while reading), header shape, signature, timestamp window, replay. Nothing is remembered before the signature holds, so forged requests cannot fill the replay store. Signatures are compared by `crypto.subtle.verify` (constant time) and every secret is tried against every offered signature without stopping early. `json()` drops `__proto__` keys.
 
-**GitHub** signs only the body: its `X-GitHub-Delivery` id and event name are not authenticated and it sends no timestamp, so replay protection for GitHub relies on the delivery id an attacker could change. Treat GitHub events as idempotent.
+**GitHub** signs only the body; its delivery ID and event name are unsigned, and it sends no timestamp. When a replay store is configured, the verifier uses a SHA-256 fingerprint of the signed body for GitHub and Stripe, so changing an unsigned delivery-ID header does not bypass duplicate detection. Because GitHub does not sign a timestamp, use application-level idempotency as well.
 
 `signWebhook(scheme, secret, { body, id, timestamp })` returns the headers a sender would attach. Threat model: [docs/threat-models/webhook.md](../../docs/threat-models/webhook.md).
