@@ -22,6 +22,7 @@ const ENTRIES = [
   'youtube-chat/src/index.js',
   'seal/src/index.js',
   'security/src/index.js',
+  'robots/src/index.js',
   'github-app/src/index.js',
   'webhook/src/index.js',
   'report/src/index.js',

@@ -420,6 +420,7 @@
  "preview packages": "10 個のプレビューパッケージ",
  "previews": "プレビュー版",
  "robots.txt (readable)": "robots.txt（読みやすい表示）",
+ "robots.txt parsing and matching per RFC 9309, with Sitemap, Crawl-delay and Content-Signal, bounded against hostile files.": "RFC 9309 に準拠した robots.txt の解析と照合。Sitemap、Crawl-delay、Content-Signal に対応し、悪意あるファイルに対して上限を設けています。",
  "security approach": "セキュリティ方針",
  "security policy": "セキュリティポリシー",
  "test definitions": "テスト定義",
