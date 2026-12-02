@@ -1,0 +1,1 @@
+export declare function assertDatabaseAdapter(adapter:Record<string,unknown>):void; export declare function createMigrationRunner(adapter:{getAppliedMigrations():Promise<string[]>;applyMigration(migration:{id:string;up:Function}):Promise<void>}):{run(migrations:Array<{id:string;up:Function}>):Promise<string[]>};

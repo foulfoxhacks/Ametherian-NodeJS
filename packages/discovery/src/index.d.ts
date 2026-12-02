@@ -1,0 +1,1 @@
+export declare function auditPageMetadata(input:Record<string,unknown>):ReadonlyArray<{code:string;message:string}>; export declare function buildPageMetadata(input:{title:string;description:string;canonical:string;language?:string}):Readonly<Record<string,string>>; export declare function buildJsonLd(input:Record<string,unknown>):string;

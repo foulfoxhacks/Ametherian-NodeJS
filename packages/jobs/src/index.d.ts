@@ -1,0 +1,1 @@
+export declare function createJobRunner(options?:{concurrency?:number;maxPending?:number}):{enqueue<T>(id:string,job:(context:{signal?:AbortSignal})=>T|Promise<T>,options?:{signal?:AbortSignal}):Promise<T>;close():void;stats():Readonly<{pending:number;running:number}>};

@@ -1,0 +1,1 @@
+export declare function createTranslator(catalogs:Record<string,Record<string,string>>,options?:{defaultLocale?:string}):{t(key:string,vars?:Record<string,unknown>,locale?:string):string;has(key:string,locale?:string):boolean};
