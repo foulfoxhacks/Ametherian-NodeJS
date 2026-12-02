@@ -1,1 +1,1 @@
-export declare function createAnalytics(options?:{maxEventNameLength?:number}):{track(name:string,dimensions?:Record<string,string|number|boolean>):void;count(name:string):number;snapshot():Readonly<Record<string,number>>;reset():void};
+export declare function createAnalytics(options?:{maxEventNameLength?:number;maxDistinctEventNames?:number}):{track(name:string,dimensions?:Record<string,string|number|boolean>):void;count(name:string):number;snapshot():Readonly<Record<string,number>>;reset():void};

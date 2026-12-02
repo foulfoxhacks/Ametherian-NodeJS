@@ -233,7 +233,7 @@ def llms_txt() -> str:
 
 ## Important status
 
-- Preview packages are public in the repository and pass CI; they are not published to npm.
+- Preview packages are public in the repository with source, tests and declarations; the current commit's CI status must be checked before claiming a pass. They are not published to npm.
 - No security audit has been performed. The project is not production-ready.
 - The project is independent and is not affiliated with or endorsed by Node.js, the OpenJS Foundation, Axios, Undici, or any other referenced project.
 - License: Apache License 2.0 (full text in LICENSE and in every package).
