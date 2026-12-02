@@ -1,0 +1,36 @@
+# @foulfoxhacks/ametherian-webhook
+
+**Status: preview.** Apache-2.0. Not yet published to npm.
+
+Verifies signed webhooks on Web Crypto, so it runs on Node.js, Cloudflare Workers, Deno and browsers. No third-party dependencies.
+
+```js
+import { createWebhookVerifier, createMemoryReplayStore, WebhookErrorCodes } from '@foulfoxhacks/ametherian-webhook';
+
+const verifier = createWebhookVerifier({
+  scheme: 'twitch',                 // 'twitch' | 'github' | 'stripe' | 'standard'
+  secrets: [env.EVENTSUB_SECRET],   // several during a rotation
+  toleranceMs: 10 * 60_000,         // default
+  replay: kvReplayStore,            // { has(id), add(id, ttlMs) }; createMemoryReplayStore() for one instance
+});
+
+try {
+  const hook = await verifier.verify(request);   // a Request, or { headers, body }
+  hook.id; hook.type; hook.json();
+} catch (error) {
+  // AMETHERIAN_WEBHOOK_INVALID → 403, _STALE → 403, _REPLAY → 204 (already handled), AMETHERIAN_LIMIT_EXCEEDED → 413
+}
+```
+
+| Scheme | Signed content | Header |
+|---|---|---|
+| `twitch` | message id + timestamp + body | `Twitch-Eventsub-Message-Signature: sha256=<hex>` |
+| `github` | body | `X-Hub-Signature-256: sha256=<hex>` |
+| `stripe` | `t.body` | `Stripe-Signature: t=…,v1=<hex>` |
+| `standard` | `id.t.body` | `webhook-signature: v1,<base64>` (Standard Webhooks, Svix); `whsec_` secrets |
+
+**Order of checks:** body size (declared, then while reading), header shape, signature, timestamp window, replay. Nothing is remembered before the signature holds, so forged requests cannot fill the replay store. Signatures are compared by `crypto.subtle.verify` (constant time) and every secret is tried against every offered signature without stopping early. `json()` drops `__proto__` keys.
+
+**GitHub** signs only the body: its `X-GitHub-Delivery` id and event name are not authenticated and it sends no timestamp, so replay protection for GitHub relies on the delivery id an attacker could change. Treat GitHub events as idempotent.
+
+`signWebhook(scheme, secret, { body, id, timestamp })` returns the headers a sender would attach. Threat model: [docs/threat-models/webhook.md](../../docs/threat-models/webhook.md).

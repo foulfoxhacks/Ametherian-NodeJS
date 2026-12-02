@@ -22,6 +22,7 @@ import { init as initBrowserReporter } from '@foulfoxhacks/ametherian-report/bro
 import { createSealer, SealError, type Sealer } from '@foulfoxhacks/ametherian-seal';
 import { findLiveChat, fetchChat, liveChat, parseTarget, type ChatMessage } from '@foulfoxhacks/ametherian-youtube-chat';
 import * as ametherian from '@foulfoxhacks/ametherian';
+import { createWebhookVerifier, createMemoryReplayStore, signWebhook, WebhookError } from '@foulfoxhacks/ametherian-webhook';
 
 export async function usage(): Promise<void> {
   const code: ErrorCode = ErrorCodes.TIMEOUT;
@@ -173,4 +174,10 @@ void edgeClient;
   summarizeFindings(ranked).bySeverity.critical satisfies number;
   await createNvdClient().getCve('CVE-2099-0001');
   void nvdRecord;
+  const hooks = createWebhookVerifier({ scheme: 'twitch', secrets: ['s'.repeat(16)], replay: createMemoryReplayStore() });
+  const signed = await signWebhook('twitch', 's'.repeat(16), { body: '{}', id: 'm1', timestamp: Date.now() });
+  const hook = await hooks.verify({ headers: signed, body: '{}' });
+  hook.id satisfies string | null;
+  void (await hook.json());
+  void WebhookError;
 }
