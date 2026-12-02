@@ -1,0 +1,1 @@
+export declare function normalizeFeed(items:Iterable<Record<string,unknown>>,options?:{maxItems?:number}):ReadonlyArray<Readonly<{id:string;title:string;url?:string;date?:string;summary?:string}>>; export declare function mergeFeeds(feeds:Iterable<Iterable<Record<string,unknown>>>,options?:{maxItems?:number}):ReturnType<typeof normalizeFeed>;

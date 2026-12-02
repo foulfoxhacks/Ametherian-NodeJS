@@ -1,0 +1,1 @@
+export declare function createIntegrationRegistry():{register(adapter:{id:string;capabilities?:string[];initialize?:Function;close?:Function}):any;get(id:string):any;findByCapability(capability:string):ReadonlyArray<any>;initializeAll(context?:unknown):Promise<void>;closeAll():Promise<void>};

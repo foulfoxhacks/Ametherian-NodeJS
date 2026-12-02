@@ -1,0 +1,1 @@
+export declare function inspectMedia(input:{bytes:Uint8Array;mimeType:string;maxBytes?:number}):Readonly<{size:number;mimeType:string}>; export declare function createMediaPipeline():{add(name:string,fn:(value:unknown,context:{signal?:AbortSignal})=>unknown|Promise<unknown>):any;run(input:unknown,options?:{signal?:AbortSignal}):Promise<unknown>};
