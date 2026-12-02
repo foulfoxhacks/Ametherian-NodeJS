@@ -42,6 +42,7 @@ Use this to pick work back up if a session is cut off. Check items off as they l
 - [x] youtube-chat: bounded YouTube live chat reader (Node.js and Workers); used by the BetterYTS chat Worker.
 - [x] security: `ametherian-audit` lockfile audit command; the repository release gate runs through it.
 - [x] http: streamed request bodies on every transport, with limits enforced while reading.
+- [x] report: Sentry-envelope error reporter for Workers and browsers (replaces @sentry/cloudflare and @sentry/browser).
 
 ## Next steps
 
