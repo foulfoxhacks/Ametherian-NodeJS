@@ -11,7 +11,7 @@ const verifier = createWebhookVerifier({
   scheme: 'twitch',                 // 'twitch' | 'github' | 'stripe' | 'standard'
   secrets: [env.EVENTSUB_SECRET],   // several during a rotation
   toleranceMs: 10 * 60_000,         // default
-  replay: kvReplayStore,            // { has(id), add(id, ttlMs) }; createMemoryReplayStore() for one instance
+  replay: kvReplayStore,            // { claim(id, ttlMs) }; claim must be atomic (e.g. Redis SET NX PX)
 });
 
 try {
