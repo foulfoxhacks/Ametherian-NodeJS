@@ -132,3 +132,16 @@ The first post-lockfile Node test run exposed two behaviors that were corrected 
 On commit `6463b8b`, the full Node.js 22/24/26 test matrix and Node 22 TypeScript check passed, and the dependency security audit passed. On temporary PR-validation commit `c957d90`, the site workflow passed after regenerating and committing the translated module pages, changelog pages, search indexes, and AI-discovery outputs. The temporary workflow-only permission and auto-commit change was then removed from the final PR diff; the final branch must pass the restored site workflow and a fresh Node/security workflow again before merge. The package release and consumer integration gates remain closed until those final checks pass.
 
 These workflow results are CI evidence for specific commits only. They do not constitute an independent security audit or a production-readiness certification.
+
+
+### 2026-12-02 webhook replay review and final validation
+
+The original webhook replay store used a separate `has(id)` then `add(id, ttlMs)` sequence. That is not atomic: concurrent copies of one signed delivery could both pass the lookup before either write completed. The in-memory implementation also evicted a still-live entry when full, which could reopen its replay window. PR #44 changes the contract to atomic `claim(id, ttlMs)`, refuses new claims at capacity (fail closed), validates TTL and identifier bounds, and copies mutable byte inputs before asynchronous signature verification.
+
+For GitHub and Stripe, replay keys use a SHA-256 fingerprint of the signed body: GitHub delivery IDs are unsigned, and Stripe's timestamp is signed but does not identify a delivery. Twitch and Standard Webhooks retain their signed message IDs. Regression tests exercise concurrent duplicates, GitHub delivery-ID substitution, expiry, capacity exhaustion, and mutable input buffers. A custom distributed replay adapter must implement a truly atomic claim operation; the in-memory store only coordinates a single process/isolate. GitHub applications should still implement domain-level idempotency because GitHub does not provide a signed timestamp.
+
+This changes the custom replay-store adapter contract from `has/add` to `claim`. Since the package is unpublished preview software, this is treated as a pre-release contract correction; document it in any eventual migration notes before publishing.
+
+The static-site builder now writes current `llms.txt`, `llms-full.txt`, and `robots.txt` before generating their styled companion pages and calculating content hashes. This removes the stale-input ordering that caused `scripts/lastmod.json` and localized search/module pages to drift in a fresh CI build.
+
+On temporary validation commit `efe4ee2`, GitHub Actions passed the Node.js 22, 24, and 26 test jobs, the TypeScript check, dependency security audit, and generated-site consistency check. The site workflow used a temporary permission-limited-to-this-repository, branch-guarded auto-commit to refresh generated files; that workflow change is being reverted and must not remain in the PR. Fresh CI against the restored workflow and final PR head is the remaining merge gate.
