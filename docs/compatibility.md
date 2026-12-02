@@ -2,7 +2,7 @@
 
 Status: draft for maintainer review · Applies to every package in `packages/` · Date: 2026-11-24
 
-All packages are currently **unpublished previews** (`0.0.0`, `private`). This
+All packages are currently **unpublished previews** (currently version `0.1.0`, `private`). This
 policy states what will hold once packages are published; until then any API
 may change without notice.
 
