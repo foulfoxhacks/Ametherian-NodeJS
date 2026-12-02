@@ -316,7 +316,10 @@ test('never throws or rejects into the application: failing fetch, hung fetch, b
   assert.equal(await failing.captureException(new Error('x')), null);
   assert.equal(failing.stats().failed, 1);
   const hung = createReporter({ dsn: DSN, timeoutMs: 100, fetch: (_u, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason))) });
+  // AbortSignal.timeout() timers are unref'd; keep the loop alive while the hung send times out.
+  const keepAlive = setTimeout(() => {}, 5000);
   assert.equal(await hung.captureException(new Error('x')), null);
+  clearTimeout(keepAlive);
   const { r } = reporterWith({ dedupeWindowMs: 0 });
   for (const hint of [null, 5, 'x', { tags: null, extra: Symbol('s'), request: { method: 'GET\r\nX: y', url: 42 }, fingerprint: 'nope' }]) {
     assert.match(String(await r.captureException(new Error(String(hint)), hint)), /^[0-9a-f]{32}$/);
