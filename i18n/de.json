@@ -129,6 +129,7 @@
  "FoulFoxHacks": "FoulFoxHacks",
  "Get Started": "Erste Schritte",
  "GitHub (opens in a new tab)": "GitHub (öffnet in einem neuen Tab)",
+ "GitHub App authentication: RS256 app JWTs from PKCS#1 or PKCS#8 keys and cached, scoped installation tokens, on Web Crypto.": "GitHub-App-Authentifizierung: RS256-App-JWTs aus PKCS#1- oder PKCS#8-Schlüsseln und zwischengespeicherte, eingeschränkte Installations-Tokens, auf Basis von Web Crypto.",
  "GitHub Releases": "GitHub Releases",
  "Giving feedback": "Feedback geben",
  "Guiding Principles": "Leitprinzipien",

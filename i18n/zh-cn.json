@@ -129,6 +129,7 @@
  "FoulFoxHacks": "FoulFoxHacks",
  "Get Started": "开始使用",
  "GitHub (opens in a new tab)": "GitHub（在新标签页中打开）",
+ "GitHub App authentication: RS256 app JWTs from PKCS#1 or PKCS#8 keys and cached, scoped installation tokens, on Web Crypto.": "GitHub App 身份验证：基于 Web Crypto，从 PKCS#1 或 PKCS#8 密钥生成 RS256 应用 JWT，并缓存限定范围的安装令牌。",
  "GitHub Releases": "GitHub Releases",
  "Giving feedback": "提供反馈",
  "Guiding Principles": "指导原则",

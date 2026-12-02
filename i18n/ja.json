@@ -129,6 +129,7 @@
  "FoulFoxHacks": "FoulFoxHacks",
  "Get Started": "はじめに",
  "GitHub (opens in a new tab)": "GitHub（新しいタブで開きます）",
+ "GitHub App authentication: RS256 app JWTs from PKCS#1 or PKCS#8 keys and cached, scoped installation tokens, on Web Crypto.": "GitHub App 認証。PKCS#1 または PKCS#8 鍵から RS256 のアプリ JWT を生成し、範囲を絞ったインストールトークンをキャッシュします。Web Crypto 上で動作。",
  "GitHub Releases": "GitHub Releases",
  "Giving feedback": "フィードバックの方法",
  "Guiding Principles": "指針となる原則",

@@ -1,0 +1,31 @@
+{
+  "name": "@foulfoxhacks/ametherian-github-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GitHub App authentication on Web Crypto: RS256 App JWTs (PKCS#1 keys accepted) and narrowed installation access tokens with in-memory caching, fixed API origin and bounded responses. Unpublished preview.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@foulfoxhacks/ametherian-core": "0.1.0"
+  },
+  "devDependencies": {
+    "@foulfoxhacks/ametherian-testing": "0.1.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
