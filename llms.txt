@@ -1,6 +1,6 @@
 # Ametherian
 
-> Ametherian is an independent family of modular JavaScript and TypeScript libraries under the @foulfoxhacks npm scope, with a Node.js-first, security-first direction. 14 packages exist as tested previews in the repository. They are licensed under the Apache License 2.0. None is published to npm and none has been audited.
+> Ametherian is an independent family of modular JavaScript and TypeScript libraries under the @foulfoxhacks npm scope, with a Node.js-first, security-first direction. 15 packages exist as tested previews in the repository. They are licensed under the Apache License 2.0. None is published to npm and none has been audited.
 
 ## Important status
 
@@ -22,6 +22,7 @@
 - `@foulfoxhacks/ametherian-frontmatter` 0.1.0: Strict, bounded YAML frontmatter parser: a gray-matter replacement that refuses anchors, tags and code evaluation.
 - `@foulfoxhacks/ametherian-youtube-chat` 0.1.0: YouTube live chat reader for Node.js and Cloudflare Workers: finds a stream's chat, polls it and returns normalized messages, with bounded bodies and a fixed origin.
 - `@foulfoxhacks/ametherian-report` 0.1.0: Error reporter that sends Sentry envelopes from Node.js, Cloudflare Workers and browsers, with redaction, sampling and rate and size caps.
+- `@foulfoxhacks/ametherian-seal` 0.1.0: AES-256-GCM sealing of small JSON values with versioned envelopes, key rotation and uniform failure, on Web Crypto.
 - `@foulfoxhacks/ametherian-testing` 0.1.0: Mock transport, test server, fake clock and an adversarial fuzz corpus.
 - `@foulfoxhacks/ametherian-security` 0.1.0: Vulnerability intelligence: OSV, NIST NVD and CISA KEV clients with provenance, lockfile audit that flags actively exploited CVEs, the ametherian-audit command, Node.js release checks.
 - `@foulfoxhacks/ametherian` 0.1.0: Umbrella package re-exporting the others as namespaces.

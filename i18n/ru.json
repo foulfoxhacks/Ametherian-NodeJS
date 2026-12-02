@@ -12,6 +12,7 @@
  "A package is not stable or production-ready until its API, support matrix, documentation, tests, security review, release process, and maintenance ownership are explicit.": "Пакет не считается стабильным или готовым к продакшену, пока не определены его API, матрица поддержки, документация, тесты, проверка безопасности, процесс выпуска и ответственность за сопровождение.",
  "A package should do one understandable thing and remain useful without unrelated modules.": "Пакет должен делать одну понятную вещь и оставаться полезным без посторонних модулей.",
  "A package should have one understandable responsibility and remain useful without unrelated modules.": "У пакета должна быть одна понятная задача, и он должен оставаться полезным без посторонних модулей.",
+ "AES-256-GCM sealing of small JSON values with versioned envelopes, key rotation and uniform failure, on Web Crypto.": "Шифрование небольших JSON-значений AES-256-GCM с версионированными конвертами, ротацией ключей и единообразной ошибкой, на Web Crypto.",
  "About the project.": "О проекте.",
  "Acknowledge receipt of the report.": "Подтвердить получение сообщения.",
  "Added": "Добавлено",

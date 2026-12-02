@@ -12,6 +12,7 @@
  "A package is not stable or production-ready until its API, support matrix, documentation, tests, security review, release process, and maintenance ownership are explicit.": "API、サポートマトリクス、ドキュメント、テスト、セキュリティレビュー、リリース手順、保守の担当が明確になるまで、パッケージは安定版でも本番対応でもありません。",
  "A package should do one understandable thing and remain useful without unrelated modules.": "パッケージは理解しやすいひとつのことを行い、無関係なモジュールなしでも役立つべきです。",
  "A package should have one understandable responsibility and remain useful without unrelated modules.": "パッケージは理解しやすいひとつの責務を持ち、無関係なモジュールなしでも役立つべきです。",
+ "AES-256-GCM sealing of small JSON values with versioned envelopes, key rotation and uniform failure, on Web Crypto.": "Web Crypto 上で小さな JSON 値を AES-256-GCM で封印。バージョン付きエンベロープ、鍵のローテーション、一様な失敗応答を備えます。",
  "About the project.": "プロジェクトについて。",
  "Acknowledge receipt of the report.": "報告の受領を確認する。",
  "Added": "追加",
