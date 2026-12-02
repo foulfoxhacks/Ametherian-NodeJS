@@ -47,7 +47,7 @@ test("bounds graph size and dependency counts", () => {
     { id: "a", run() {} },
     { id: "b", dependsOn: ["a"], run() {} },
     { id: "c", dependsOn: ["b"], run() {} }
-  ], { maxTotalDependencies: 1 }), /dependencies/);
+  ], { maxTotalDependencies: 1 }), /dependency/);
 });
 
 test("snapshots dependency lists so caller mutation cannot change the graph", () => {
