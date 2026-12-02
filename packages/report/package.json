@@ -1,0 +1,40 @@
+{
+  "name": "@foulfoxhacks/ametherian-report",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Error and performance reporter that sends Sentry envelopes to a Sentry DSN, with redaction, sampling, rate and size caps, a Cloudflare Workers wrapper and a small browser build. Unpublished preview.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./worker": {
+      "types": "./src/worker.d.ts",
+      "default": "./src/worker.js"
+    },
+    "./browser": {
+      "types": "./src/browser.d.ts",
+      "default": "./src/browser.js"
+    }
+  },
+  "files": [
+    "src",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@foulfoxhacks/ametherian-core": "0.1.0",
+    "@foulfoxhacks/ametherian-observability": "0.1.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@foulfoxhacks/ametherian-testing": "0.1.0"
+  }
+}

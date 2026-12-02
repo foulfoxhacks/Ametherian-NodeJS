@@ -20,6 +20,7 @@ export interface Logger {
   error(msg: string, fields?: unknown): void;
 }
 export declare function createLogger(options?: LoggerOptions): Logger;
+export declare const SECRET_KEY_PATTERN: RegExp;
 export declare function sanitize(value: unknown, options?: { redactKeys?: string[]; includeStack?: boolean }): unknown;
 export declare function serializeError(error: unknown, includeStack?: boolean): Record<string, unknown>;
 

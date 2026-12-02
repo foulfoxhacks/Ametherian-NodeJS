@@ -15,6 +15,9 @@ import { createHttpClient, createFetch, createFetchTransport, HttpStatusError, t
 import { createMockTransport, createFakeClock, fuzzStrings } from '@foulfoxhacks/ametherian-testing';
 import { normalizeOsv, auditLockfile, compareSemver, createOsvClient, createNodeReleaseClient, compareNodeMinimums } from '@foulfoxhacks/ametherian-security';
 import matterParse, { parseYaml } from '@foulfoxhacks/ametherian-frontmatter';
+import { createReporter, parseDsn, type Reporter } from '@foulfoxhacks/ametherian-report';
+import { withReporter, captureException as reportException } from '@foulfoxhacks/ametherian-report/worker';
+import { init as initBrowserReporter } from '@foulfoxhacks/ametherian-report/browser';
 import { findLiveChat, fetchChat, liveChat, parseTarget, type ChatMessage } from '@foulfoxhacks/ametherian-youtube-chat';
 import * as ametherian from '@foulfoxhacks/ametherian';
 
@@ -147,4 +150,13 @@ void edgeClient;
   await c.put('https://example.com/upload', { body: chunks() });
   await c.post('https://example.com/upload', { body: new ReadableStream<Uint8Array>(), contentLength: 1024 });
   STREAM_BODY_REDIRECT satisfies 'AMETHERIAN_STREAM_BODY_REDIRECT';
+
+  const reporter: Reporter = createReporter({ dsn: 'https://0123456789abcdef0123456789abcdef@o1.ingest.sentry.io/1', release: 'r', tracesSampleRate: 0.1 });
+  const eventId: string | null = await reporter.captureException(new Error('x'), { tags: { a: 'b' }, handled: false });
+  parseDsn('https://0123456789abcdef0123456789abcdef@o1.ingest.sentry.io/1').envelopeUrl satisfies string;
+  const worker = withReporter((env: { SENTRY_DSN?: string }) => ({ dsn: env.SENTRY_DSN }), { async fetch(_req: Request) { return new Response('ok'); } });
+  await worker.fetch(new Request('https://example.com/'));
+  await reportException(new Error('y'));
+  initBrowserReporter({ dsn: undefined, globalHandlers: true, pageload: true }).dispose();
+  void eventId;
 }
