@@ -42,3 +42,18 @@ npx ametherian-audit --advisories osv.json --no-kev --no-nvd   # fully offline
 Running it online tells OSV and NVD which packages and versions you use. This repository's own release gate (`tools/security-audit/lockfile-audit.mjs`) is a thin wrapper around this command.
 
 There is no automatic remediation: acting on findings stays with a human reviewer, as `docs/security.md` requires. The lockfile audit itself is offline.
+
+## NVD, KEV and ranking without I/O (Workers)
+
+The package's main entry has no Node.js-only imports, so it runs on Cloudflare Workers. For a Worker that fetches and caches each source itself:
+
+```js
+import { summarizeNvd, findKevEntries, mergeIntelligence, summarizeFindings } from '@foulfoxhacks/ametherian-security';
+
+const nvd = summarizeNvd(await nvdResponse.json());          // CVSS 4.0 → 3.1 → 3.0, NVD's Primary entry, NVD's copy of the KEV fields
+const kev = findKevEntries(await kevResponse.text(), cves);   // only the wanted entries are parsed: one pass, Workers-CPU friendly
+const ranked = mergeIntelligence(osvFindings, { nvd: nvdByCve, kev });
+summarizeFindings(ranked);                                    // { total, knownExploited, bySeverity }
+```
+
+`mergeIntelligence()` adds `cve`, `nvd`, `knownExploited` (CISA's entry, else NVD's copy) and an effective `severity` (the higher of the advisory's and NVD's; the advisory's own stays in `advisorySeverity`), and sorts known-exploited first, then by severity, production before development. `createKevClient().lookup(cves)` and `createNvdClient().getCve(id)` do the fetching when you do not need your own cache.

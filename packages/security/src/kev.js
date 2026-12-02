@@ -9,8 +9,8 @@
  */
 import { createHttpClient } from '@foulfoxhacks/ametherian-http';
 import { createDestinationPolicy } from '@foulfoxhacks/ametherian-guard';
-import { validateOptions } from '@foulfoxhacks/ametherian-core';
-import { object, string, number, array } from '@foulfoxhacks/ametherian-schema';
+import { validateOptions, LimitExceededError } from '@foulfoxhacks/ametherian-core';
+import { object, string, number, array, SchemaError } from '@foulfoxhacks/ametherian-schema';
 
 export const KEV_URL = 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json';
 const CVE_ID = /^CVE-\d{4}-\d{4,}$/;
@@ -67,16 +67,7 @@ export function createKevClient(options) {
     const data = res.json({ schema: Catalog, maxDepth: 8 });
     const byCve = new Map();
     for (const v of data.vulnerabilities) {
-      byCve.set(v.cveID, Object.freeze({
-        cve: v.cveID,
-        vendor: v.vendorProject,
-        product: v.product,
-        name: v.vulnerabilityName,
-        dateAdded: v.dateAdded,
-        dueDate: v.dueDate ?? null,
-        ransomware: v.knownRansomwareCampaignUse === 'Known',
-        cwes: Object.freeze([...(v.cwes ?? [])]),
-      }));
+      byCve.set(v.cveID, entryRecord(v));
     }
     return Object.freeze({
       version: data.catalogVersion,
@@ -89,7 +80,19 @@ export function createKevClient(options) {
     });
   }
 
-  return Object.freeze({ fetchCatalog, close: () => http.close() });
+  /**
+   * Download the catalog as text and look up only the given CVEs, without
+   * parsing the whole catalog (see findKevEntries). For runtimes with a
+   * tight CPU budget, such as Workers.
+   * @param {Iterable<string>} cves
+   */
+  async function lookup(cves) {
+    const res = await http.get(url.pathname, { retry: { retries: 2 } });
+    const result = findKevEntries(await res.text(), cves, { maxBytes: o.maxResponseBytes });
+    return Object.freeze({ ...result, provenance: Object.freeze({ source: url.hostname, retrievedAt: new Date(o.now()).toISOString(), url: KEV_URL, confidence: 'high' }) });
+  }
+
+  return Object.freeze({ fetchCatalog, lookup, close: () => http.close() });
 }
 
 /**
@@ -106,4 +109,101 @@ export function annotateWithKev(report, catalog) {
   });
   findings.sort((a, b) => Number(Boolean(b.knownExploited)) - Number(Boolean(a.knownExploited)));
   return Object.freeze({ ...report, findings: Object.freeze(findings), knownExploited: findings.filter((f) => f.knownExploited).length });
+}
+
+function entryRecord(v) {
+  return Object.freeze({
+    cve: v.cveID,
+    vendor: v.vendorProject,
+    product: v.product,
+    name: v.vulnerabilityName,
+    dateAdded: v.dateAdded,
+    dueDate: v.dueDate ?? null,
+    requiredAction: v.requiredAction ?? null,
+    ransomware: v.knownRansomwareCampaignUse === 'Known',
+    cwes: Object.freeze([...(v.cwes ?? [])]),
+  });
+}
+
+/** End index (exclusive) of the JSON object starting at `start`, honouring strings; -1 if not closed within `limit` chars. */
+function objectEnd(text, start, limit) {
+  let depth = 0;
+  let inString = false;
+  const stop = Math.min(text.length, start + limit);
+  for (let i = start; i < stop; i++) {
+    const c = text.charCodeAt(i);
+    if (inString) {
+      if (c === 92) i++;
+      else if (c === 34) inString = false;
+    } else if (c === 34) inString = true;
+    else if (c === 123 || c === 91) depth++;
+    else if (c === 125 || c === 93) {
+      depth--;
+      if (depth === 0) return i + 1;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Look up CVEs in the KEV catalog's JSON text without parsing the whole
+ * catalog: each wanted CVE is found by its `"cveID"` key, only its own entry
+ * object is parsed and schema-checked, and the entry must name that CVE.
+ * Linear in the catalog size per CVE; at most 1 000 CVEs per call.
+ *
+ * Throws AMETHERIAN_SCHEMA_INVALID if the text is not a KEV catalog.
+ *
+ * @param {string} text catalog JSON as text
+ * @param {Iterable<string>} cves
+ * @param {{ maxBytes?: number }} [options]
+ * @returns {{ version: string, released: string, found: number, get(cve: string): object | null, has(cve: string): boolean, entries: Readonly<Record<string, object | null>> }}
+ */
+export function findKevEntries(text, cves, options = {}) {
+  const maxBytes = options.maxBytes ?? 32 * 1024 * 1024;
+  if (typeof text !== 'string') throw new TypeError('findKevEntries expects the catalog as text');
+  if (text.length > maxBytes) throw new LimitExceededError(`KEV catalog exceeds ${maxBytes} bytes`, { limit: maxBytes, actual: text.length, resource: 'kev' });
+  const head = text.slice(0, 4096);
+  const version = /"catalogVersion"\s*:\s*"([^"\\]{1,64})"/.exec(head)?.[1];
+  const released = /"dateReleased"\s*:\s*"([^"\\]{1,64})"/.exec(head)?.[1];
+  if (!version || !released || !/"vulnerabilities"\s*:\s*\[/.test(text.slice(0, 64 * 1024))) {
+    throw new SchemaError([{ path: [], message: 'not a CISA KEV catalog' }]);
+  }
+  const wanted = [...new Set(Array.from(cves ?? [], String))];
+  if (wanted.length > 1000) throw new LimitExceededError('At most 1000 CVEs per KEV lookup', { limit: 1000, actual: wanted.length, resource: 'kev-cves' });
+  const entries = Object.create(null);
+  for (const cve of wanted) {
+    string({ pattern: CVE_ID }).parse(cve);
+    entries[cve] = null;
+  }
+  if (wanted.length) {
+    // One linear pass over every "cveID" key; only wanted entries are parsed.
+    const key = /"cveID"\s*:\s*"(CVE-\d{4}-\d{4,7})"/g;
+    let match;
+    while ((match = key.exec(text))) {
+      const cve = match[1];
+      if (!(cve in entries) || entries[cve]) continue;
+      let start = text.lastIndexOf('{', match.index);
+      for (let tries = 0; start >= 0 && tries < 8 && !entries[cve]; tries++) {
+        const end = objectEnd(text, start, 64 * 1024);
+        if (end > match.index) {
+          try {
+            const entry = Entry.parse(JSON.parse(text.slice(start, end)));
+            if (entry.cveID === cve) entries[cve] = entryRecord(entry);
+          } catch {
+            /* not the enclosing entry; try an earlier brace */
+          }
+        }
+        start = start > 0 ? text.lastIndexOf('{', start - 1) : -1;
+      }
+    }
+  }
+  const frozen = Object.freeze(entries);
+  return Object.freeze({
+    version,
+    released,
+    found: Object.values(frozen).filter(Boolean).length,
+    entries: frozen,
+    get: (cve) => frozen[cve] ?? null,
+    has: (cve) => Boolean(frozen[cve]),
+  });
 }

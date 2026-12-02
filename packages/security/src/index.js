@@ -4,3 +4,4 @@ export * from './osv.js';
 export * from './nvd.js';
 export * from './node-releases.js';
 export * from './kev.js';
+export * from './merge.js';
