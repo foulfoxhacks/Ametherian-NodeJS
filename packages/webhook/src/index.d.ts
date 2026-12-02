@@ -10,8 +10,8 @@ export declare class WebhookError extends AmetherianError {
   constructor(kind: 'INVALID' | 'STALE' | 'REPLAY', message: string);
 }
 export interface ReplayStore {
-  has(id: string): boolean | Promise<boolean>;
-  add(id: string, ttlMs: number): unknown;
+  /** Atomically claim the replay key; false means it was already claimed. */
+  claim(id: string, ttlMs: number): boolean | Promise<boolean>;
 }
 export interface VerifiedWebhook {
   readonly id: string | null;
@@ -34,5 +34,5 @@ export declare function createWebhookVerifier(options: {
   requireId?: boolean;
   now?: () => number;
 }): WebhookVerifier;
-export declare function createMemoryReplayStore(options?: { max?: number; now?: () => number }): ReplayStore & { readonly size: number };
+export declare function createMemoryReplayStore(options?: { max?: number; now?: () => number }): ReplayStore & { has(id: string): Promise<boolean>; readonly size: number };
 export declare function signWebhook(scheme: WebhookScheme, secret: string | Uint8Array, message: { body: string | Uint8Array; id?: string; timestamp?: number }): Promise<Record<string, string>>;

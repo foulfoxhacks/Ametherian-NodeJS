@@ -116,29 +116,68 @@ const SCHEMES = {
   },
 };
 
-/** A bounded in-memory replay store (per isolate or process). For several instances use a shared store. */
+/** A bounded in-memory replay store (per isolate or process). For several instances use a shared atomic store. */
 export function createMemoryReplayStore(options = {}) {
   const max = options.max ?? 10_000;
   const now = options.now ?? Date.now;
+  if (!Number.isSafeInteger(max) || max < 1 || typeof now !== 'function') {
+    throw new ConfigError('Invalid replay store options', { problems: ['max: positive safe integer; now: function'] });
+  }
   const seen = new Map();
+
+  function clock() {
+    const value = now();
+    if (!Number.isFinite(value)) throw new ConfigError('Replay store clock returned an invalid time');
+    return value;
+  }
+
+  function purgeExpired(at) {
+    for (const [id, until] of seen) {
+      if (until <= at) seen.delete(id);
+    }
+  }
+
+  function validateClaim(id, ttlMs) {
+    if (typeof id !== 'string' || !id || id.length > 512) throw new TypeError('replay id must be a non-empty string of at most 512 characters');
+    if (!Number.isSafeInteger(ttlMs) || ttlMs < 1) throw new RangeError('replay ttlMs must be a positive safe integer');
+  }
+
   return Object.freeze({
+    /**
+     * Atomically claim a replay key. Returns false when it is already claimed;
+     * throws rather than evicting a live entry when the store is full.
+     */
+    claim(id, ttlMs) {
+      validateClaim(id, ttlMs);
+      const at = clock();
+      purgeExpired(at);
+      if (seen.has(id)) return false;
+      if (seen.size >= max) {
+        throw new LimitExceededError('Webhook replay store is full', {
+          limit: max, actual: seen.size + 1, resource: 'webhook-replay-store'
+        });
+      }
+      seen.set(id, at + ttlMs);
+      return true;
+    },
+
     async has(id) {
       const until = seen.get(id);
       if (until === undefined) return false;
-      if (until <= now()) { seen.delete(id); return false; }
+      if (until <= clock()) { seen.delete(id); return false; }
       return true;
     },
-    async add(id, ttlMs) {
-      if (seen.size >= max) seen.delete(seen.keys().next().value);
-      seen.set(id, now() + ttlMs);
+
+    get size() {
+      purgeExpired(clock());
+      return seen.size;
     },
-    get size() { return seen.size; },
   });
 }
 
 /**
  * @param {{ scheme: 'twitch' | 'github' | 'stripe' | 'standard', secrets: string | Uint8Array | Array<string | Uint8Array>,
- *           toleranceMs?: number, maxBodyBytes?: number, replay?: { has(id: string): unknown, add(id: string, ttlMs: number): unknown },
+ *           toleranceMs?: number, maxBodyBytes?: number, replay?: { claim(id: string, ttlMs: number): boolean | Promise<boolean> },
  *           requireId?: boolean, now?: () => number }} options
  */
 export function createWebhookVerifier(options) {
@@ -158,7 +197,7 @@ export function createWebhookVerifier(options) {
     if (!(s instanceof Uint8Array) && typeof s !== 'string') problems.push('secrets: each secret must be a string or Uint8Array');
     else if ((s.length ?? s.byteLength) < 8) problems.push('secrets: each secret must be at least 8 characters or bytes');
   }
-  if (o.replay && (typeof o.replay.has !== 'function' || typeof o.replay.add !== 'function')) problems.push('replay: must have has(id) and add(id, ttlMs)');
+  if (o.replay && typeof o.replay.claim !== 'function') problems.push('replay: must provide an atomic claim(id, ttlMs) operation');
   if (problems.length) throw new ConfigError(`Invalid webhook verifier options: ${problems.join('; ')}`, { problems });
   const keys = list.map((s) => globalThis.crypto.subtle.importKey('raw', secretBytes(o.scheme, s), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']));
   const requireId = o.requireId ?? (o.scheme === 'twitch' || o.scheme === 'standard');
@@ -166,8 +205,8 @@ export function createWebhookVerifier(options) {
 
   async function readBody(input) {
     if (typeof input.body === 'string') return encoder.encode(input.body);
-    if (input.body instanceof Uint8Array) return input.body;
-    if (input.body instanceof ArrayBuffer) return new Uint8Array(input.body);
+    if (input.body instanceof Uint8Array) return input.body.slice();
+    if (input.body instanceof ArrayBuffer) return new Uint8Array(input.body.slice(0));
     if (typeof input.arrayBuffer === 'function' && (input.body === null || input.body === undefined)) return new Uint8Array(0);
     if (input.body && typeof input.body[Symbol.asyncIterator] === 'function') return collectBytes(input.body, { maxBytes: o.maxBodyBytes, resource: 'webhook body' });
     if (input.body && typeof input.body.getReader === 'function') {
@@ -200,10 +239,20 @@ export function createWebhookVerifier(options) {
       if (!results.some(Boolean)) throw invalid();
       const now = o.now();
       if (parsed.timestamp !== null && Math.abs(now - parsed.timestamp) > o.toleranceMs) throw new WebhookError('STALE', 'Webhook timestamp is outside the allowed window');
-      if (o.replay && parsed.id) {
-        const key = `${o.scheme}:${parsed.id}`;
-        if (await o.replay.has(key)) throw new WebhookError('REPLAY', 'Webhook delivery was already processed');
-        await o.replay.add(key, o.toleranceMs * 2);
+      if (o.replay) {
+        // GitHub's delivery ID is not covered by its HMAC, and Stripe signs a
+        // timestamp but has no ID header. A body fingerprint is stable across
+        // delivery-ID or timestamp changes and prevents replay-key substitution.
+        let replayId;
+        if (o.scheme === 'github' || o.scheme === 'stripe') {
+          const digest = await globalThis.crypto.subtle.digest('SHA-256', body);
+          replayId = `${o.scheme}:sha256:${toB64(digest).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}`;
+        } else {
+          replayId = `${o.scheme}:${parsed.id}`;
+        }
+        if (!await o.replay.claim(replayId, o.toleranceMs * 2)) {
+          throw new WebhookError('REPLAY', 'Webhook delivery was already processed');
+        }
       }
       return Object.freeze({
         id: parsed.id,

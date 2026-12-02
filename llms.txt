@@ -1,10 +1,10 @@
 # Ametherian
 
-> Ametherian is an independent family of modular JavaScript and TypeScript libraries under the @foulfoxhacks npm scope, with a Node.js-first, security-first direction. 18 packages exist as tested previews in the repository. They are licensed under the Apache License 2.0. None is published to npm and none has been audited.
+> Ametherian is an independent family of modular JavaScript and TypeScript libraries under the @foulfoxhacks npm scope, with a Node.js-first, security-first direction. 28 packages exist as tested previews in the repository. They are licensed under the Apache License 2.0. None is published to npm and none has been audited.
 
 ## Important status
 
-- Preview packages are public in the repository and pass CI; they are not published to npm.
+- Preview packages are public in the repository with source, tests and declarations; the current commit's CI status must be checked before claiming a pass. They are not published to npm.
 - No security audit has been performed. The project is not production-ready.
 - The project is independent and is not affiliated with or endorsed by Node.js, the OpenJS Foundation, Axios, Undici, or any other referenced project.
 - License: Apache License 2.0 (full text in LICENSE and in every package).
@@ -29,6 +29,16 @@
 - `@foulfoxhacks/ametherian-testing` 0.1.0: Mock transport, test server, fake clock and an adversarial fuzz corpus.
 - `@foulfoxhacks/ametherian-security` 0.1.0: Vulnerability intelligence: OSV, NIST NVD and CISA KEV clients with provenance, lockfile audit that flags actively exploited CVEs, the ametherian-audit command, Node.js release checks.
 - `@foulfoxhacks/ametherian` 0.1.0: Umbrella package re-exporting the others as namespaces.
+- `@foulfoxhacks/ametherian-media` 0.1.0: Bounded media metadata validation and adapter-driven processing pipeline; MIME declarations are not file-signature verification.
+- `@foulfoxhacks/ametherian-feeds` 0.1.0: Normalize, validate, deduplicate and order feed items from RSS/Atom/JSON Feed adapters.
+- `@foulfoxhacks/ametherian-discovery` 0.1.0: Framework-neutral SEO metadata validation and JSON-LD serialization.
+- `@foulfoxhacks/ametherian-i18n` 0.1.0: Locale catalog fallback, interpolation and translation lookup.
+- `@foulfoxhacks/ametherian-database` 0.1.0: Database adapter contract and ordered migration runner; transaction and cross-process locking guarantees depend on the adapter.
+- `@foulfoxhacks/ametherian-jobs` 0.1.0: Bounded in-process job queue with concurrency, deduplication and cancellation.
+- `@foulfoxhacks/ametherian-integrations` 0.1.0: Capability-aware integration adapter registry with lifecycle hooks.
+- `@foulfoxhacks/ametherian-build` 0.1.0: Deterministic dependency-graph build orchestration.
+- `@foulfoxhacks/ametherian-analytics` 0.1.0: Event validation and bounded in-memory counters with a distinct-event cardinality cap.
+- `@foulfoxhacks/ametherian-search` 0.1.0: Deterministic in-memory text index with Unicode tokenization and bounded document, character, query, and result sizes.
 - `@foulfoxhacks/ametherian-minification` 0.1.0: Bounded, adapter-driven JavaScript and CSS minification orchestration for Ametherian. Unpublished preview.
 
 ## Security model

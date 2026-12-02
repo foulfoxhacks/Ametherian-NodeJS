@@ -95,21 +95,48 @@ test('timestamps outside the window are stale, checked only after the signature'
   await createWebhookVerifier({ scheme: 'twitch', secrets: SECRET, toleranceMs: 20 * 60_000, now: () => NOW }).verify({ headers: old, body: BODY });
 });
 
-test('replays are refused after the first delivery; forged requests never touch the store', async () => {
+test('atomically claims replay IDs, rejects concurrent duplicates and fails closed at capacity', async () => {
   let now = NOW;
-  const replay = createMemoryReplayStore({ now: () => now });
+  const replay = createMemoryReplayStore({ now: () => now, max: 2 });
   const v = createWebhookVerifier({ scheme: 'twitch', secrets: SECRET, replay, now: () => now });
   const headers = await signWebhook('twitch', SECRET, { id: 'once', timestamp: NOW, body: BODY });
-  await v.verify({ headers, body: BODY });
-  await assert.rejects(v.verify({ headers, body: BODY }), code(WebhookErrorCodes.REPLAY));
+  const results = await Promise.allSettled(
+    Array.from({ length: 12 }, () => v.verify({ headers, body: BODY }))
+  );
+  assert.equal(results.filter(x => x.status === 'fulfilled').length, 1);
+  assert.equal(results.filter(x => x.status === 'rejected' && x.reason.code === WebhookErrorCodes.REPLAY).length, 11);
+  assert.equal(replay.size, 1);
+
   const forged = { ...headers, 'twitch-eventsub-message-id': 'other' };
   await assert.rejects(v.verify({ headers: forged, body: BODY }), INVALID);
-  assert.equal(replay.size, 1);
   now += 21 * 60_000;
   assert.equal(await replay.has('twitch:once'), false, 'entries expire after twice the window');
-  const small = createMemoryReplayStore({ max: 2 });
-  for (const id of ['a', 'b', 'c']) await small.add(id, 1000);
-  assert.equal(small.size, 2);
+
+  assert.equal(replay.claim('first', 1000), true);
+  assert.equal(replay.claim('second', 1000), true);
+  assert.throws(() => replay.claim('third', 1000), { code: ErrorCodes.LIMIT_EXCEEDED });
+  assert.throws(() => createMemoryReplayStore({ max: 0 }), /replay store options/);
+});
+
+test('GitHub delivery IDs cannot be changed to bypass body-based replay detection', async () => {
+  const replay = createMemoryReplayStore();
+  const v = createWebhookVerifier({ scheme: 'github', secrets: SECRET, replay });
+  const headers = await signWebhook('github', SECRET, { id: 'delivery-a', body: BODY });
+  await v.verify({ headers, body: BODY });
+  await assert.rejects(v.verify({
+    headers: { ...headers, 'x-github-delivery': 'delivery-b' },
+    body: BODY
+  }), code(WebhookErrorCodes.REPLAY));
+});
+
+test('mutable byte input is copied before asynchronous signature verification', async () => {
+  const input = new TextEncoder().encode(BODY);
+  const headers = await signWebhook('github', SECRET, { body: input });
+  const v = createWebhookVerifier({ scheme: 'github', secrets: SECRET });
+  const pending = v.verify({ headers, body: input });
+  input[0] ^= 0xff;
+  const verified = await pending;
+  assert.equal(verified.text(), BODY);
 });
 
 test('key rotation: any configured secret verifies', async () => {

@@ -1,1 +1,14 @@
-export declare function createIntegrationRegistry():{register(adapter:{id:string;capabilities?:string[];initialize?:Function;close?:Function}):any;get(id:string):any;findByCapability(capability:string):ReadonlyArray<any>;initializeAll(context?:unknown):Promise<void>;closeAll():Promise<void>};
+export type IntegrationAdapter = {
+  id: string;
+  capabilities?: string[];
+  initialize?: (context?: unknown) => void | Promise<void>;
+  close?: () => void | Promise<void>;
+};
+
+export declare function createIntegrationRegistry(): {
+  register(adapter: IntegrationAdapter): this;
+  get(id: string): Readonly<IntegrationAdapter> | undefined;
+  findByCapability(capability: string): ReadonlyArray<Readonly<IntegrationAdapter>>;
+  initializeAll(context?: unknown): Promise<void>;
+  closeAll(): Promise<void>;
+};
