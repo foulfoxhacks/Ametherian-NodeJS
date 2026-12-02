@@ -45,7 +45,8 @@ test("bounds graph size and dependency counts", () => {
   ], { maxTasks: 1 }), /task list/);
   assert.throws(() => createBuildGraph([
     { id: "a", run() {} },
-    { id: "b", dependsOn: ["a"], run() {} }
+    { id: "b", dependsOn: ["a"], run() {} },
+    { id: "c", dependsOn: ["b"], run() {} }
   ], { maxTotalDependencies: 1 }), /dependencies/);
 });
 
