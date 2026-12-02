@@ -82,3 +82,40 @@ ignored so scratch work cannot be published by accident.
 Per `PROJECT_STATUS.md`: nothing here makes Ametherian production-ready,
 audited, or a drop-in replacement. `ametherian-core` on this branch is
 unpublished preview code with unit tests only.
+
+
+---
+
+## Current-state reconciliation and follow-up audit (2026-12-02)
+
+The earlier sections above are historical audit notes and must not be read as a current inventory. The repository has since grown beyond the 18-package state described in the original audit. The current workspace contains **28 package directories** under `packages/`: the original 18 plus the ten modules listed in `docs/ADDITIVE-MODULE-EXPANSION.md`. Each of those ten modules has `src/index.js`, `src/index.d.ts`, and `test/index.test.js`.
+
+### Verified repository facts
+
+- Root `package.json` declares an npm workspace over `packages/*`, private workspace status, and `engines.node >=22`.
+- `.github/workflows/node-ci.yml` defines test jobs for Node.js 22, 24, and 26 and a TypeScript check on Node.js 22.
+- The CI matrix is configured; this review did **not** execute the workflow and does not assert that the latest commit has green checks.
+- The ten additive package manifests currently set `private: true`, use version `0.1.0`, declare `engines.node >=22`, and export JavaScript plus declarations from `src/`. This is consistent with unpublished preview status, not npm release readiness.
+- The root README and this audit contained stale statements that no package code existed or that only 18 packages existed. The current README and status page are being reconciled on this branch.
+- `scripts/build_site.py` builds `llms.txt` from `scripts/sitegen/release_pages.py` and renders `llms.html` through `scripts/sitegen/companions.py`. Update the generator source and regenerate outputs; do not hand-edit generated HTML.
+
+### Initial source-level findings requiring fixes or deeper validation
+
+These are code-review findings from source inspection, not confirmed CVEs. They require regression tests and CI before being marked resolved.
+
+| Package | Observation | Required follow-up |
+|---|---|---|
+| analytics | Event names are accepted without a maximum distinct-name count; the counter map can grow without bound despite the package's bounded-counter description. | Add a configurable maximum number of distinct event names and deterministic overflow behavior. |
+| search | Document count is bounded, but document title/body length and total token count are not. A single document can consume disproportionate memory and CPU. | Add per-field and aggregate text/token bounds, with tests for oversized documents and repeated terms. |
+| media | `inspectMedia` validates the declared MIME string and byte count but does not inspect file signatures or prove that bytes match the claimed media type. | Clarify the API as metadata validation or add opt-in signature sniffing with mismatch tests. Never describe it as content verification until implemented. |
+| feeds | Invalid dates currently throw from `toISOString()`; the existing test explicitly expects rejection. This is consistent with current tests but needs a documented policy and malformed-date handling contract. | Decide whether invalid entries are rejected, skipped, or reported as per-item errors; test each supported behavior. |
+| database | The runner sorts migration IDs and delegates execution to `adapter.applyMigration(migration)`; the package contract must make transactionality, durable recording, rollback, and concurrent-process locking explicit. | Add adapter contract tests and document that in-process promise coalescing is not a cross-process migration lock. |
+| integrations | Initialization rollback closes adapters already initialized, but lifecycle state and close failures need clearer guarantees; repeated initialization/close behavior is not fully specified. | Define lifecycle states, idempotency, and aggregate cleanup-error behavior with tests. |
+| jobs | Pending work is rejected on close, while already-running jobs continue; active jobs are not aborted by close. | Document this behavior or add explicit shutdown/abort semantics and tests. |
+| i18n | The catalog is only shallow-copied; nested locale dictionaries remain externally mutable after translator creation. | Deep-copy/freeze supported catalog structures or document immutable-input requirements; add mutation tests. |
+| discovery | JSON-LD serialization is a direct `JSON.stringify`; circular values throw and unsupported values may be omitted. Metadata validation currently focuses on title, description, and canonical URL. | Document accepted JSON-LD inputs, bound serialized size/depth, and test hostile/oversized structures. |
+| build | The dependency graph executes sequentially and exposes previous results; result object semantics and task ID/dependency limits need review for untrusted or generated graphs. | Add graph-size/depth limits and test large/cyclic inputs. |
+
+### Release gate
+
+No package should be made public merely because it has a manifest and tests. Before publishing, verify package metadata and tarball contents, public scope ownership, clean install from packed artifacts, Node 22/24/26 CI, declaration checks, license/NOTICE inclusion, provenance, and a release workflow with least-privilege permissions. Keep all packages unpublished until the maintainer-approved gate is satisfied.
