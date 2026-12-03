@@ -228,7 +228,7 @@ Ametherian is an independent project maintained by **[FoulFoxHacks](https://foul
 
 It is not affiliated with, endorsed by, or an official continuation of Axios, Undici, Node.js, the OpenJS Foundation, or any other project referenced in its research. Third-party names and trademarks belong to their respective owners.
 
-The project is licensed under the **Apache License 2.0**. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [LICENSE-STATUS.md](LICENSE-STATUS.md).
+The project is licensed under the **Apache License 2.0**. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for the license text and attribution notices.
 
 ---
 
