@@ -5,10 +5,12 @@ export type IntegrationAdapter = {
   close?: () => void | Promise<void>;
 };
 
-export declare function createIntegrationRegistry(): {
-  register(adapter: IntegrationAdapter): this;
+export interface IntegrationRegistry {
+  register(adapter: IntegrationAdapter): IntegrationRegistry;
   get(id: string): Readonly<IntegrationAdapter> | undefined;
   findByCapability(capability: string): ReadonlyArray<Readonly<IntegrationAdapter>>;
   initializeAll(context?: unknown): Promise<void>;
   closeAll(): Promise<void>;
-};
+}
+
+export declare function createIntegrationRegistry(): IntegrationRegistry;

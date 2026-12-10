@@ -1,13 +1,31 @@
 {
   "name": "@foulfoxhacks/ametherian-http",
   "version": "0.1.0",
-  "private": true,
-  "description": "HTTP client with guarded destinations, bounded bodies, deadlines and retries for Ametherian packages. Unpublished preview.",
+  "description": "HTTP client with guarded destinations, bounded bodies, deadlines and retries for Ametherian packages.",
+  "keywords": [
+    "ametherian",
+    "http",
+    "fetch",
+    "client",
+    "ssrf",
+    "retry"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/http#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/http"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -24,7 +42,8 @@
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
   "dependencies": {
@@ -32,6 +51,10 @@
     "@foulfoxhacks/ametherian-guard": "0.1.0",
     "@foulfoxhacks/ametherian-resilience": "0.1.0",
     "@foulfoxhacks/ametherian-schema": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "test": "node --test"

@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian
 
-**Status: unpublished preview.** Not released to npm, not audited.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0.
+
+```sh
+npm install @foulfoxhacks/ametherian
+```
 
 Umbrella package that re-exports each Ametherian package as a namespace. Prefer the focused packages in real projects, since they keep installs small.
 

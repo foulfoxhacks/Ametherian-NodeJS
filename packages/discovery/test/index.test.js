@@ -31,3 +31,22 @@ test("JSON-LD escapes HTML script delimiters and rejects unserializable roots", 
   assert.deepEqual(JSON.parse(json), { description: "</script><script>alert(1)</script>&" });
   assert.throws(() => buildJsonLd(undefined), /serializable/);
 });
+
+test("JSON-LD bounds depth, node count and output size", () => {
+  let deep = {};
+  for (let i = 0, cursor = deep; i < 100000; i++) cursor = cursor.next = {};
+  assert.throws(() => buildJsonLd(deep), /nested too deeply/);
+  assert.throws(() => buildJsonLd({ a: { b: 1 } }, { maxDepth: 1 }), /nested too deeply/);
+  assert.doesNotThrow(() => buildJsonLd({ a: { b: 1 } }, { maxDepth: 2 }));
+  assert.throws(() => buildJsonLd({ list: Array.from({ length: 20000 }, (_, i) => i) }), /too many nodes/);
+  assert.throws(() => buildJsonLd({ text: "x".repeat(70000) }), /exceeds 65536 bytes/);
+  assert.throws(() => buildJsonLd({ text: "<".repeat(20) }, { maxBytes: 100 }), /exceeds 100 bytes/);
+  assert.throws(() => buildJsonLd({}, { maxBytes: 0 }), RangeError);
+});
+
+test("JSON-LD rejects cycles and BigInt as TypeError", () => {
+  const cyclic = { "@type": "Thing" };
+  cyclic.self = cyclic;
+  assert.throws(() => buildJsonLd(cyclic), RangeError);
+  assert.throws(() => buildJsonLd({ n: 1n }), TypeError);
+});

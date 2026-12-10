@@ -1,0 +1,72 @@
+name: Publish to npm
+# Manual only. Publishes every package under packages/ to the public npm registry with
+# provenance, dependencies first. Versions already on npm are skipped, so a failed run can
+# be re-run safely. Run once with dry_run (the default) before a real publish.
+#
+# Needs: the repository secret NPM_TOKEN (an npm granular access token with read and write
+# access to the @foulfoxhacks scope), and the "npm" environment, which should require a
+# reviewer so every real publish is approved by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run (pack and validate, publish nothing)
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm provenance attestation
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run typecheck
+      - name: Release gate (metadata, tarballs, clean install)
+        run: node tools/release/check-packages.mjs --install
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$DRY_RUN" != "true" ] && [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::NPM_TOKEN secret is not set."; exit 1
+          fi
+          flag=""; [ "$DRY_RUN" = "true" ] && flag="--dry-run"
+          for dir in $(node tools/release/check-packages.mjs --order); do
+            name=$(node -p "require('./packages/$dir/package.json').name")
+            version=$(node -p "require('./packages/$dir/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "skip   $name@$version (already on npm)"; continue
+            fi
+            echo "publish $name@$version $flag"
+            npm publish "./packages/$dir" --access public --provenance $flag
+          done
+      - name: Verify on the registry
+        if: ${{ !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          sleep 20
+          for dir in $(node tools/release/check-packages.mjs --order); do
+            name=$(node -p "require('./packages/$dir/package.json').name")
+            version=$(node -p "require('./packages/$dir/package.json').version")
+            echo "$name@$(npm view "$name@$version" version)"
+          done
+          mkdir -p /tmp/consumer && cd /tmp/consumer && npm init -y >/dev/null
+          npm install --no-audit --no-fund @foulfoxhacks/ametherian @foulfoxhacks/ametherian-http
+          npm audit signatures
+          node --input-type=module -e "import * as a from '@foulfoxhacks/ametherian'; console.log('umbrella exports', Object.keys(a).length)"

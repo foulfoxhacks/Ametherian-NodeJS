@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian-minification
 
-**Status: unpublished preview.** Not audited; API may change.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0.
+
+```sh
+npm install @foulfoxhacks/ametherian-minification
+```
 
 Ametherian's bounded minification orchestration layer, split into two public submodules: `javascript` for JavaScript and `cascade` for CSS and its cascade-aware parser pipeline.
 

@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian-resilience
 
-**Status: unpublished preview.** Not released to npm, not audited, API may change.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0.
+
+```sh
+npm install @foulfoxhacks/ametherian-resilience
+```
 
 Resilience helpers with no third-party dependencies.
 

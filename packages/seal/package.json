@@ -1,13 +1,29 @@
 {
   "name": "@foulfoxhacks/ametherian-seal",
   "version": "0.1.0",
-  "private": true,
-  "description": "AES-256-GCM sealing of small JSON values with versioned envelopes, key ids and rotation, and uniform failure, on Web Crypto (Node.js, Workers, browsers). Unpublished preview.",
+  "description": "AES-256-GCM sealing of small JSON values with versioned envelopes, key ids and rotation, and uniform failure, on Web Crypto (Node.js, Workers, browsers).",
+  "keywords": [
+    "ametherian",
+    "aes-gcm",
+    "encryption",
+    "webcrypto"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/seal#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/seal"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -16,17 +32,22 @@
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
   "dependencies": {
     "@foulfoxhacks/ametherian-core": "0.1.0",
     "@foulfoxhacks/ametherian-schema": "0.1.0"
   },
-  "devDependencies": {
-    "@foulfoxhacks/ametherian-testing": "0.1.0"
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "test": "node --test"
+  },
+  "devDependencies": {
+    "@foulfoxhacks/ametherian-testing": "0.1.0"
   }
 }

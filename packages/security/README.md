@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian-security
 
-**Status: unpublished preview.** Not released to npm, not audited, API may change. It is not a replacement for `npm audit` or a commercial scanner.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0. It is not a replacement for `npm audit` or a commercial scanner.
+
+```sh
+npm install @foulfoxhacks/ametherian-security
+```
 
 Vulnerability-intelligence building blocks, following the workflow in [docs/security.md](../../docs/security.md).
 

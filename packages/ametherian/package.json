@@ -1,13 +1,27 @@
 {
   "name": "@foulfoxhacks/ametherian",
   "version": "0.1.0",
-  "private": true,
-  "description": "Umbrella package re-exporting the Ametherian packages as namespaces. Unpublished preview.",
+  "description": "Umbrella package re-exporting the Ametherian packages as namespaces.",
+  "keywords": [
+    "ametherian",
+    "umbrella"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/ametherian#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/ametherian"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -16,7 +30,8 @@
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
   "dependencies": {
@@ -29,6 +44,10 @@
     "@foulfoxhacks/ametherian-http": "0.1.0",
     "@foulfoxhacks/ametherian-security": "0.1.0",
     "@foulfoxhacks/ametherian-minification": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "test": "node --test"

@@ -1,36 +1,57 @@
 {
   "name": "@foulfoxhacks/ametherian-minification",
   "version": "0.1.0",
-  "private": true,
-  "description": "Bounded, adapter-driven JavaScript and CSS minification orchestration for Ametherian. Unpublished preview.",
+  "description": "Bounded, adapter-driven JavaScript and CSS minification orchestration for Ametherian.",
+  "keywords": [
+    "ametherian",
+    "minify",
+    "javascript",
+    "css"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/minification#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/minification"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
     "./javascript": {
-      "types": "./src/index.d.ts",
+      "types": "./src/javascript/index.d.ts",
       "default": "./src/javascript/index.js"
     },
     "./cascade": {
-      "types": "./src/index.d.ts",
+      "types": "./src/cascade/index.d.ts",
       "default": "./src/cascade/index.js"
     }
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
-  "scripts": {
-    "test": "node --test"
-  },
   "dependencies": {
     "@foulfoxhacks/ametherian-core": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }

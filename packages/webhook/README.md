@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian-webhook
 
-**Status: preview.** Apache-2.0. Not yet published to npm.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0.
+
+```sh
+npm install @foulfoxhacks/ametherian-webhook
+```
 
 Verifies signed webhooks on Web Crypto, so it runs on Node.js, Cloudflare Workers, Deno and browsers. No third-party dependencies.
 

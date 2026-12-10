@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian-frontmatter
 
-**Status: preview.** Apache-2.0. Not yet published to npm.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0.
+
+```sh
+npm install @foulfoxhacks/ametherian-frontmatter
+```
 
 A strict, bounded YAML frontmatter parser with the same result shape as `gray-matter`, and no third-party dependencies.
 

@@ -9,8 +9,12 @@ function* flattenFeeds(feeds) {
 export function normalizeFeed(items, {
   maxItems = 1000,
   maxScannedItems = 10000,
-  maxUrlLength = 2048
+  maxUrlLength = 2048,
+  invalidDates = "reject"
 } = {}) {
+  if (invalidDates !== "reject" && invalidDates !== "skip") {
+    throw new TypeError('invalidDates must be "reject" or "skip"');
+  }
   if (!Number.isSafeInteger(maxItems) || maxItems < 1 ||
       !Number.isSafeInteger(maxScannedItems) || maxScannedItems < 1 ||
       !Number.isSafeInteger(maxUrlLength) || maxUrlLength < 1) {
@@ -41,7 +45,15 @@ export function normalizeFeed(items, {
     if (!id || id.length > 512 || seen.has(id)) continue;
 
     const rawDate = item.date ?? item.published ?? item.updated;
-    const date = rawDate == null ? undefined : new Date(rawDate).toISOString();
+    let date;
+    if (rawDate != null) {
+      const time = rawDate instanceof Date ? rawDate.getTime() : new Date(rawDate).getTime();
+      if (!Number.isFinite(time)) {
+        if (invalidDates === "skip") continue;
+        throw new RangeError("feed item has an invalid date: " + id.slice(0, 80));
+      }
+      date = new Date(time).toISOString();
+    }
     seen.add(id);
     output.push(Object.freeze({
       id,

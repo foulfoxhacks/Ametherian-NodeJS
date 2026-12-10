@@ -438,5 +438,7 @@
   "Capability-aware integration adapter registry with lifecycle hooks.": "Registro de adaptadores de integración con reconocimiento de capacidades y hooks del ciclo de vida.",
   "Deterministic dependency-graph build orchestration.": "Orquestación de compilaciones determinista basada en un grafo de dependencias.",
   "Event validation and bounded in-memory counters with a distinct-event cardinality cap.": "Validación de eventos y contadores agregados en memoria con límite de cardinalidad de nombres de eventos distintos.",
-  "Deterministic in-memory text index with Unicode tokenization and bounded document, character, query, and result sizes.": "Índice de texto determinista en memoria con tokenización Unicode y límites de documentos, caracteres, consultas y resultados."
+  "Deterministic in-memory text index with Unicode tokenization and bounded document, character, query, and result sizes.": "Índice de texto determinista en memoria con tokenización Unicode y límites de documentos, caracteres, consultas y resultados.",
+  "Bounded, adapter-driven JavaScript and CSS minification orchestration for Ametherian.": "Orquestación acotada de minificación de JavaScript y CSS mediante adaptadores para Ametherian.",
+  "Fixed": "Corregido"
 }

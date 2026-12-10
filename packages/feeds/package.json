@@ -1,13 +1,30 @@
 {
   "name": "@foulfoxhacks/ametherian-feeds",
   "version": "0.1.0",
-  "private": true,
-  "description": "Normalize, validate, deduplicate and order feed items from RSS/Atom/JSON Feed adapters. Unpublished additive preview.",
+  "description": "Normalize, validate, deduplicate and order feed items from RSS/Atom/JSON Feed adapters.",
+  "keywords": [
+    "ametherian",
+    "rss",
+    "atom",
+    "json-feed",
+    "feeds"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/feeds#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/feeds"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -16,9 +33,14 @@
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "test": "node --test"
   }

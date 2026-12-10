@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian-http
 
-**Status: unpublished preview.** Not released to npm, not audited, API may change. Not a drop-in replacement for any other client.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0. Not a drop-in replacement for any other client.
+
+```sh
+npm install @foulfoxhacks/ametherian-http
+```
 
 An HTTP client built on `node:http`/`node:https` and the other Ametherian packages, with secure defaults.
 

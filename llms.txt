@@ -39,7 +39,7 @@
 - `@foulfoxhacks/ametherian-build` 0.1.0: Deterministic dependency-graph build orchestration.
 - `@foulfoxhacks/ametherian-analytics` 0.1.0: Event validation and bounded in-memory counters with a distinct-event cardinality cap.
 - `@foulfoxhacks/ametherian-search` 0.1.0: Deterministic in-memory text index with Unicode tokenization and bounded document, character, query, and result sizes.
-- `@foulfoxhacks/ametherian-minification` 0.1.0: Bounded, adapter-driven JavaScript and CSS minification orchestration for Ametherian. Unpublished preview.
+- `@foulfoxhacks/ametherian-minification` 0.1.0: Bounded, adapter-driven JavaScript and CSS minification orchestration for Ametherian.
 
 ## Security model
 

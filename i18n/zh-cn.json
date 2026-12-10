@@ -438,5 +438,7 @@
   "Capability-aware integration adapter registry with lifecycle hooks.": "具备能力识别和生命周期钩子的集成适配器注册表。",
   "Deterministic dependency-graph build orchestration.": "基于依赖图的确定性构建编排。",
   "Event validation and bounded in-memory counters with a distinct-event cardinality cap.": "事件验证和有界内存聚合计数器，并限制不同事件名称的数量。",
-  "Deterministic in-memory text index with Unicode tokenization and bounded document, character, query, and result sizes.": "确定性的内存文本索引，采用 Unicode 分词，并限制文档、字符、查询和结果大小。"
+  "Deterministic in-memory text index with Unicode tokenization and bounded document, character, query, and result sizes.": "确定性的内存文本索引，采用 Unicode 分词，并限制文档、字符、查询和结果大小。",
+  "Bounded, adapter-driven JavaScript and CSS minification orchestration for Ametherian.": "面向 Ametherian 的有界、适配器驱动的 JavaScript 与 CSS 压缩编排。",
+  "Fixed": "修复"
 }

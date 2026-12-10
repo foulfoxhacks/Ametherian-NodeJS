@@ -1,13 +1,29 @@
 {
   "name": "@foulfoxhacks/ametherian-youtube-chat",
   "version": "0.1.0",
-  "private": true,
-  "description": "Bounded YouTube live chat reader (find a stream's chat, poll it, normalized messages) for Node.js and Cloudflare Workers. Unpublished preview.",
+  "description": "Bounded YouTube live chat reader (find a stream's chat, poll it, normalized messages) for Node.js and Cloudflare Workers.",
+  "keywords": [
+    "ametherian",
+    "youtube",
+    "live-chat",
+    "cloudflare-workers"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/youtube-chat#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/youtube-chat"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -16,11 +32,16 @@
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
   "dependencies": {
     "@foulfoxhacks/ametherian-core": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "test": "node --test"

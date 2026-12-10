@@ -1,13 +1,31 @@
 {
   "name": "@foulfoxhacks/ametherian-webhook",
   "version": "0.1.0",
-  "private": true,
-  "description": "Webhook signature verification (Twitch EventSub, GitHub, Stripe, Standard Webhooks) with constant-time comparison, timestamp windows, replay protection and body limits, on Web Crypto. Unpublished preview.",
+  "description": "Webhook signature verification (Twitch EventSub, GitHub, Stripe, Standard Webhooks) with constant-time comparison, timestamp windows, replay protection and body limits, on Web Crypto.",
+  "keywords": [
+    "ametherian",
+    "webhook",
+    "signature",
+    "hmac",
+    "stripe",
+    "github"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/webhook#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/webhook"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -16,16 +34,21 @@
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
   "dependencies": {
     "@foulfoxhacks/ametherian-core": "0.1.0"
   },
-  "devDependencies": {
-    "@foulfoxhacks/ametherian-testing": "0.1.0"
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "test": "node --test"
+  },
+  "devDependencies": {
+    "@foulfoxhacks/ametherian-testing": "0.1.0"
   }
 }

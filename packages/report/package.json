@@ -1,13 +1,29 @@
 {
   "name": "@foulfoxhacks/ametherian-report",
   "version": "0.1.0",
-  "private": true,
-  "description": "Error and performance reporter that sends Sentry envelopes to a Sentry DSN, with redaction, sampling, rate and size caps, a Cloudflare Workers wrapper and a small browser build. Unpublished preview.",
+  "description": "Error and performance reporter that sends Sentry envelopes to a Sentry DSN, with redaction, sampling, rate and size caps, a Cloudflare Workers wrapper and a small browser build.",
+  "keywords": [
+    "ametherian",
+    "sentry",
+    "error-reporting",
+    "cloudflare-workers"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/report#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/report"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -24,12 +40,17 @@
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
   "dependencies": {
     "@foulfoxhacks/ametherian-core": "0.1.0",
     "@foulfoxhacks/ametherian-observability": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "test": "node --test"
