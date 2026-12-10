@@ -21,7 +21,7 @@ export const RUNTIME_OUTDATED = 'AMETHERIAN_RUNTIME_OUTDATED';
  * release in that line. Kept current by tools/advisory-watch (it fails when
  * nodejs.org publishes a newer security release or a line reaches end of life).
  */
-export const NODE_SECURITY_MINIMUMS = Object.freeze({ 22: '22.23.5', 24: '24.22.3', 26: '26.13.1' });
+export const NODE_SECURITY_MINIMUMS = Object.freeze({ 22: '22.24.0', 24: '24.24.0', 26: '26.15.0' });
 
 /** Own properties Object.prototype has in every current JavaScript engine. */
 const STANDARD_OBJECT_PROTOTYPE = new Set([
