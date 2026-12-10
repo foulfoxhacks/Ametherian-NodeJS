@@ -11,9 +11,9 @@ may change without notice.
 | Runtime | Support |
 |---|---|
 | Node.js 20 | **Not supported** — end of life since 2026-04-30 (last release 20.20.2) |
-| Node.js 22 LTS (Jod) | Supported, minimum 22.23.5 |
-| Node.js 24 LTS (Krypton) | Supported, minimum 24.22.3 |
-| Node.js 26 LTS (Lithium) | Supported, minimum 26.13.1 |
+| Node.js 22 LTS (Jod) | Supported, minimum 22.24.0 |
+| Node.js 24 LTS (Krypton) | Supported, minimum 24.24.0 |
+| Node.js 26 LTS (Lithium) | Supported, minimum 26.15.0 |
 | Odd-numbered Node releases | Best effort |
 | Deno, Bun, browsers | Not supported yet; `getRuntimeCapabilities()` reports what is available, and packages fail clearly (`UnsupportedCapabilityError`) instead of silently falling back |
 
