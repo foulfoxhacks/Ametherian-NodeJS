@@ -1,12 +1,19 @@
 name: Publish to npm
-# Manual only. Publishes every package under packages/ to the public npm registry with
-# provenance, dependencies first. Versions already on npm are skipped, so a failed run can
-# be re-run safely. Run once with dry_run (the default) before a real publish.
+# Publishes every package under packages/ to the public npm registry with provenance,
+# dependencies first. Versions already on npm are skipped, so only bumped packages go out
+# and a failed run can be re-run safely.
 #
-# Needs: the repository secret NPM_TOKEN (an npm granular access token with read and write
-# access to the @foulfoxhacks scope), and the "npm" environment, which should require a
-# reviewer so every real publish is approved by hand.
+# Runs when a version bump (tools/release/bump.mjs) lands on main, or by hand. A manual
+# run is a dry run unless dry_run is switched off. Every run waits for approval in the
+# "npm" environment.
+#
+# Authentication: npm trusted publishing (OIDC, no stored token) once each package lists
+# this workflow as its trusted publisher on npmjs.com. Until then, the NPM_TOKEN secret
+# (a granular token with read/write and bypass 2FA) is used as a fallback.
 on:
+  push:
+    branches: [main]
+    paths: ["packages/*/package.json"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -32,6 +39,8 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
+      - name: npm with trusted publishing support (11.5.1 or later)
+        run: npm install -g npm@11.6.2 && npm --version
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run typecheck
@@ -43,8 +52,8 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          if [ "$DRY_RUN" != "true" ] && [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::NPM_TOKEN secret is not set."; exit 1
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "No NPM_TOKEN secret: relying on npm trusted publishing (OIDC)."
           fi
           flag=""; [ "$DRY_RUN" = "true" ] && flag="--dry-run"
           for dir in $(node tools/release/check-packages.mjs --order); do
