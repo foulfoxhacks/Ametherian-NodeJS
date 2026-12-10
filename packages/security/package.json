@@ -1,16 +1,30 @@
 {
   "name": "@foulfoxhacks/ametherian-security",
   "version": "0.1.0",
-  "private": true,
-  "description": "Vulnerability intelligence (OSV fetch and normalisation with provenance, semver matching, lockfile audit and the ametherian-audit CLI) for Ametherian packages. Unpublished preview.",
+  "description": "Vulnerability intelligence (OSV fetch and normalisation with provenance, semver matching, lockfile audit and the ametherian-audit CLI) for Ametherian packages.",
+  "keywords": [
+    "ametherian",
+    "osv",
+    "vulnerability",
+    "audit",
+    "semver"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/security#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/security"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
-  "bin": {
-    "ametherian-audit": "./bin/ametherian-audit.js"
-  },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -21,10 +35,14 @@
       "default": "./src/cli.js"
     }
   },
+  "bin": {
+    "ametherian-audit": "./bin/ametherian-audit.js"
+  },
   "files": [
     "bin",
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
   "dependencies": {
@@ -33,6 +51,10 @@
     "@foulfoxhacks/ametherian-guard": "0.1.0",
     "@foulfoxhacks/ametherian-http": "0.1.0",
     "@foulfoxhacks/ametherian-resilience": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "test": "node --test"

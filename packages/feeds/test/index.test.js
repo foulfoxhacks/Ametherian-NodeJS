@@ -59,3 +59,12 @@ test("mergeFeeds lazily consumes nested iterables and deduplicates", () => {
   assert.deepEqual(merged.map(x => x.id), ["a", "b"]);
   assert.ok(yielded < 4, "the flattened feed should stop near the requested result cap");
 });
+
+test("invalid dates reject by default or skip the item when asked", () => {
+  const items = [{ id: "bad", date: "not-a-date" }, { id: "good", date: "2025-02-03" }];
+  assert.throws(() => normalizeFeed(items), /invalid date: bad/);
+  assert.deepEqual(normalizeFeed(items, { invalidDates: "skip" }).map(x => x.id), ["good"]);
+  assert.throws(() => normalizeFeed(items, { invalidDates: "drop" }), TypeError);
+  const skipped = mergeFeeds([[{ id: "bad", date: {} }], [{ id: "bad", date: "2024-01-01" }]], { invalidDates: "skip" });
+  assert.deepEqual(skipped.map(x => x.date), ["2024-01-01T00:00:00.000Z"]);
+});

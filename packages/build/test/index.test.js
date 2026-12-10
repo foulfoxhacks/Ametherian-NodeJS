@@ -71,3 +71,26 @@ test("stops execution when a task fails", async () => {
   await assert.rejects(graph.run(), /fail/);
   assert.deepEqual(ran, ["a"]);
 });
+
+test("a maximum-length dependency chain plans without recursion", async () => {
+  const tasks = Array.from({ length: 1000 }, (_, i) => ({
+    id: "t" + i,
+    dependsOn: i ? ["t" + (i - 1)] : [],
+    run: ({ results }) => (i ? results["t" + (i - 1)] + 1 : 0)
+  }));
+  const graph = createBuildGraph(tasks.reverse());
+  const order = graph.plan();
+  assert.equal(order[0], "t0");
+  assert.equal(order.at(-1), "t999");
+  assert.equal((await graph.run()).t999, 999);
+  assert.throws(() => createBuildGraph([...tasks, { id: "extra", run() {} }]), /oversized task list/);
+});
+
+test("large cycles are detected and never run", async () => {
+  let ran = 0;
+  const tasks = Array.from({ length: 500 }, (_, i) => ({ id: "c" + i, dependsOn: ["c" + ((i + 1) % 500)], run: () => ran++ }));
+  const graph = createBuildGraph(tasks);
+  assert.throws(() => graph.plan(), /cycle/);
+  await assert.rejects(graph.run(), /cycle/);
+  assert.equal(ran, 0);
+});

@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian-seal
 
-**Status: preview.** Apache-2.0. Not yet published to npm.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0.
+
+```sh
+npm install @foulfoxhacks/ametherian-seal
+```
 
 AES-256-GCM sealing of small JSON values (tokens, grants, reports kept in a KV store, a cookie or a file), on Web Crypto, so the same code runs on Node.js, Cloudflare Workers, Deno and browsers. No third-party dependencies.
 

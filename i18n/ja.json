@@ -438,5 +438,7 @@
   "Capability-aware integration adapter registry with lifecycle hooks.": "機能検出とライフサイクルフックを備えた統合アダプター登録機構。",
   "Deterministic dependency-graph build orchestration.": "依存関係グラフに基づく決定的なビルドオーケストレーション。",
   "Event validation and bounded in-memory counters with a distinct-event cardinality cap.": "イベント検証と、異なるイベント名の数を制限したメモリ内集計カウンター。",
-  "Deterministic in-memory text index with Unicode tokenization and bounded document, character, query, and result sizes.": "Unicode トークン化を用いた決定的なメモリ内テキストインデックス。文書、文字、クエリ、結果に上限を設けます。"
+  "Deterministic in-memory text index with Unicode tokenization and bounded document, character, query, and result sizes.": "Unicode トークン化を用いた決定的なメモリ内テキストインデックス。文書、文字、クエリ、結果に上限を設けます。",
+  "Bounded, adapter-driven JavaScript and CSS minification orchestration for Ametherian.": "Ametherian 向けの、アダプター方式による制限付き JavaScript・CSS 圧縮オーケストレーション。",
+  "Fixed": "修正"
 }

@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian-youtube-chat
 
-**Status: preview.** Apache-2.0. Not yet published to npm.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0.
+
+```sh
+npm install @foulfoxhacks/ametherian-youtube-chat
+```
 
 Reads YouTube live chat from Node.js or Cloudflare Workers, with no third-party dependencies and no YouTube account.
 

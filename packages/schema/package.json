@@ -1,13 +1,29 @@
 {
   "name": "@foulfoxhacks/ametherian-schema",
   "version": "0.1.0",
-  "private": true,
-  "description": "Validation and bounded parsing of untrusted input for Ametherian packages. Unpublished preview.",
+  "description": "Validation and bounded parsing of untrusted input for Ametherian packages.",
+  "keywords": [
+    "ametherian",
+    "validation",
+    "schema",
+    "parsing"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/schema#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/schema"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -16,11 +32,16 @@
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
   "dependencies": {
     "@foulfoxhacks/ametherian-core": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "test": "node --test"

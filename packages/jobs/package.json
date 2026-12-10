@@ -1,13 +1,29 @@
 {
   "name": "@foulfoxhacks/ametherian-jobs",
   "version": "0.1.0",
-  "private": true,
-  "description": "Bounded in-process job queue with concurrency, deduplication and cancellation. Unpublished additive preview.",
+  "description": "Bounded in-process job queue with concurrency, deduplication and cancellation.",
+  "keywords": [
+    "ametherian",
+    "jobs",
+    "queue",
+    "concurrency"
+  ],
+  "homepage": "https://github.com/foulfoxhacks/Ametherian-NodeJS/tree/main/packages/jobs#readme",
+  "bugs": {
+    "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foulfoxhacks/Ametherian-NodeJS.git",
+    "directory": "packages/jobs"
+  },
   "license": "Apache-2.0",
+  "author": "FoulFoxHacks",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
+  "types": "src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -16,9 +32,14 @@
   },
   "files": [
     "src",
-    "NOTICE"
+    "NOTICE",
+    "LICENSE"
   ],
   "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "test": "node --test"
   }

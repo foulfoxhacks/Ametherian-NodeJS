@@ -1,6 +1,10 @@
 # @foulfoxhacks/ametherian-report
 
-**Status: preview.** Apache-2.0. Not yet published to npm.
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0.
+
+```sh
+npm install @foulfoxhacks/ametherian-report
+```
 
 An error and performance reporter that sends [Sentry envelopes](https://develop.sentry.dev/sdk/data-model/envelopes/) to a Sentry DSN, so an existing Sentry project and dashboard keep working. It replaces `@sentry/cloudflare` in a Worker and `@sentry/browser` on a page, with no third-party dependencies. The browser build is about 22 KB minified (9 KB gzipped); the bundle it was measured against, `@sentry/browser` 11.10 with tracing, is about 200 KB.
 

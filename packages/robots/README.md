@@ -2,7 +2,13 @@
 
 robots.txt parsing and matching per [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309), with the
 `Sitemap`, `Crawl-delay` and `Content-Signal` extensions. Zero dependencies, runs on Node 22+,
-Cloudflare Workers and browsers. Unpublished preview.
+Cloudflare Workers and browsers.
+
+**Status: 0.1 preview.** Apache-2.0. Not independently security audited; the API may change before 1.0.
+
+```sh
+npm install @foulfoxhacks/ametherian-robots
+```
 
 Use it to check your own robots.txt in tests (does `GPTBot` really get refused? does the search
 crawler still reach `/posts/`?) or in a crawler of your own that must honour other sites' files.

@@ -2,7 +2,7 @@ name: Preview build release
 # Every push to main that passes tests, type checks and site checks is published
 # as a numbered GitHub pre-release: v<version>-build.<run number>. Notes come from
 # CHANGELOG.md; assets are npm pack tarballs of every package plus SHA256SUMS.
-# Nothing is published to npm.
+# Nothing is published to npm here; npm releases go through npm-publish.yml.
 on:
   push:
     branches: [main]
