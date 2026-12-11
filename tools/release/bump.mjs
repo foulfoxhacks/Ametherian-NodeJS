@@ -6,10 +6,10 @@
 //   node tools/release/bump.mjs patch|minor|major
 //
 // Merging the result to main starts the "Publish to npm" workflow (after approval).
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { npm } from './npm.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
@@ -29,14 +29,18 @@ function next(kind) {
 }
 
 const version = ['patch', 'minor', 'major'].includes(arg) ? next(arg) : arg;
+// No process.exit(): on Windows console output is asynchronous and would be lost.
 if (!version || !SEMVER.test(version)) {
   console.error('usage: node tools/release/bump.mjs <x.y.z | patch | minor | major>');
-  process.exit(2);
-}
-if (version === current) {
+  process.exitCode = 2;
+} else if (version === current) {
   console.error(`already at ${version}`);
-  process.exit(1);
+  process.exitCode = 1;
+} else {
+  bump();
 }
+
+function bump() {
 
 const write = (file, pkg) => fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
 rootPkg.version = version;
@@ -57,6 +61,7 @@ for (const [file, pkg] of files) {
   write(file, pkg);
 }
 
-execFileSync('npm', ['install', '--package-lock-only', '--no-audit', '--no-fund', '--ignore-scripts'],
+npm(['install', '--package-lock-only', '--no-audit', '--no-fund', '--ignore-scripts'],
   { cwd: ROOT, stdio: 'inherit' });
 console.log(`${current} -> ${version} across ${files.length} packages. Add a CHANGELOG section, then open a PR.`);
+}
