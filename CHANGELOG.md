@@ -43,6 +43,7 @@ All notable changes to Ametherian are recorded here. The format follows
 - The `llms.txt` and `robots.txt` companion pages use the full site header and footer.
 
 ### Fixed
+- Release scripts on Windows: `check-packages.mjs` and `bump.mjs` printed nothing there, because `process.exit()` discarded console output, which Windows writes asynchronously. They also could not start `npm` (a `.cmd` shim). The scripts now set `process.exitCode`, and run npm through `npm-cli.js` with the current Node.js, without a shell.
 - `ametherian-core`: `NODE_SECURITY_MINIMUMS` raised to Node.js 22.24.0, 24.24.0 and 26.15.0, the security releases of 2026-12-07. The advisory watch was failing on the old minimums.
 - `ametherian-integrations` declarations: `register()` returned `this` inside a function's return type, a TypeScript error (TS2526) for every consumer with `skipLibCheck` off. The registry is now an exported `IntegrationRegistry` interface. `ametherian-media`'s pipeline gets the same treatment (`MediaPipeline`, where `add()` returned `any`).
 - `ametherian-minification`: the `./javascript` and `./cascade` subpaths declared every export of the package root, so TypeScript accepted imports that fail at runtime. Each subpath now has its own declarations.

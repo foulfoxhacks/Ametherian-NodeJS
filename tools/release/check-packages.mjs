@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { npm } from './npm.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SCOPE = '@foulfoxhacks/';
@@ -46,11 +47,15 @@ export function publishOrder() {
   return order;
 }
 
+// Set exitCode instead of calling process.exit(): on Windows, console output to a terminal
+// or pipe is asynchronous and process.exit() would discard it.
 if (args.has('--order')) {
   console.log(publishOrder().join('\n'));
-  process.exit(0);
+} else {
+  check();
 }
 
+function check() {
 const problems = [];
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ametherian-pack-'));
 const tarballs = [];
@@ -78,7 +83,7 @@ try {
       else if (range !== target.pkg.version) p(`depends on ${dep}@${range}, but the workspace has ${target.pkg.version}`);
     }
 
-    const [info] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', out],
+    const [info] = JSON.parse(npm(['pack', '--json', '--pack-destination', out],
       { cwd: path.join(ROOT, 'packages', dir), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
     tarballs.push(path.join(out, info.filename));
     const files = new Set(info.files.map((f) => f.path));
@@ -104,7 +109,7 @@ try {
     const consumer = path.join(out, 'consumer');
     fs.mkdirSync(consumer);
     fs.writeFileSync(path.join(consumer, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
-    execFileSync('npm', ['install', '--no-audit', '--no-fund', '--offline', '--ignore-scripts', ...tarballs],
+    npm(['install', '--no-audit', '--no-fund', '--offline', '--ignore-scripts', ...tarballs],
       { cwd: consumer, stdio: ['ignore', 'ignore', 'inherit'] });
     const script = entryPoints.map((e) => `await import(${JSON.stringify(e)});`).join('\n');
     fs.writeFileSync(path.join(consumer, 'smoke.mjs'), script + '\nconsole.log("imported", ' + entryPoints.length + ', "entry points");\n');
@@ -121,4 +126,5 @@ try {
 
 console.log(`\n${packages.length} packages, ${problems.length} problem(s)`);
 for (const x of problems) console.log(' - ' + x);
-process.exit(problems.length ? 1 : 0);
+process.exitCode = problems.length ? 1 : 0;
+}
